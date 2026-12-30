@@ -1,1 +1,36 @@
-# gioco-di-fuoristrada-con-fisica
+# Fuoristrada al Colle di Tenda
+
+Gioco di fuoristrada 3D nel browser, con fisica realistica, sulle montagne vere attorno al Colle di Tenda. Si installa sul telefono e funziona anche senza internet.
+
+## Installarlo
+
+- **Android:** apri la pagina del gioco con Chrome e tocca «Installa l’app» nel menu del gioco.
+- **iPhone:** apri la pagina con Safari, tocca Condividi e poi «Aggiungi alla schermata Home».
+
+Quando esce una versione nuova, nel menu del gioco compare «Aggiorna il gioco». Se non lo tocchi, si aggiorna da solo dopo averlo chiuso e riaperto.
+
+## Com'è fatto
+
+- `fisica.js` fisica dei mezzi, `terreno.js` e `solchi.js` terreno e solchi, `mondo.js` disegno del paesaggio, `vitara.js`, `pickup.js`, `camion.js` modelli dei mezzi, `gioco.js` comandi e schermate.
+- `app.js` e `sw.js`: installazione, uso senza internet, aggiornamenti.
+- `pagina-claude/index.html`: la pagina originale, usata dal gioco su Claude con gli stessi file. `index.html` nasce da questa: non va modificato a mano.
+- `prove/`: controlli della fisica e dell'app.
+
+## Preparare una versione nuova
+
+`node strumenti/prepara.js` riscrive `index.html` e `sw.js`. Va eseguito a ogni modifica, altrimenti i telefoni non vedono l’aggiornamento.
+
+## Prove
+
+- `node prove/fisica-vitara.js`, `fisica-crawler.js`, `fisica-camion.js`: confronto con valori teorici e reali.
+- `V=camion node prove/campo.js`: gli ostacoli del campo prova (`V` può essere `vitara`, `crawler`, `camion`).
+- `V=camion B=1 node prove/fango.js`: sei passaggi nel fango (`B`: 0 gomme gonfie, 1 sgonfie).
+- `node prove/app.js`: installazione, uso senza internet, aggiornamento (serve Playwright).
+
+## Dati e licenze
+
+- Mappa: © collaboratori di [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL), Overture Maps. Rilievo: Mapzen.
+- Immagini del suolo: ambientCG e Poly Haven (CC0).
+- Motore 3D: [three.js](https://threejs.org) (MIT). Font: Barlow (OFL). Testi in `licenze/`.
+
+Progetto amatoriale, non collegato a Suzuki o MAN. I nomi dei mezzi sono dei rispettivi proprietari.

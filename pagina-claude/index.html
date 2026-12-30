@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<title>Fuoristrada al Colle di Tenda</title>
+<meta name="claude:search" content="Gioco di fuoristrada 3D nel browser a mondo aperto. Si guida liberamente una Suzuki Vitara JLX a tre porte, un pick-up crawler con gomme da 40 pollici o un camion MAN TGM 4x4 da spedizione con cellula abitativa su montagne vere, attorno al Colle di Tenda, tra strade militari, forti, torrenti e boschi d'autunno. Fisica con sospensioni, riduttore 2H 4H 4L, blocco dei differenziali davanti, centrale e dietro, pressione gomme e verricello, danni a gomme, frizione e sterzo con riparazione sul posto. Il terreno si rovina passando: solchi, terra nuda, fango. Minimappa, mappa grande da esplorare, inclinometri. Simile a un simulatore 4x4 con esplorazione.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light;--ink:#17171a;--car:#fff;--mut:#5c5d63;--rosso:#d8231f;--riga:#dcdcd8;--lastra:rgba(23,23,26,.8)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#b9cddd;color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+h1,h2,button,.c{font-family:"Barlow Condensed","Arial Narrow",sans-serif}
+[hidden]{display:none!important}h1,h2,p{margin:0}
+button{font-size:18px;font-weight:700;min-height:44px;padding:4px 14px;border:2px solid var(--ink);border-radius:4px;background:#fff;color:var(--ink);cursor:pointer;touch-action:manipulation}
+button:hover{background:#f0f0ec}button:disabled{opacity:.4;cursor:default}:focus-visible{outline:3px solid #ffd21a;outline-offset:2px}
+#gioco{position:fixed;inset:0;touch-action:none;container-type:size}#gioco.gira{inset:0 auto auto 100%;transform-origin:0 0;transform:rotate(90deg)}#scena{width:100%;height:100%;display:block}
+#hud{position:absolute;inset:0;pointer-events:none;color:#fff;font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-variant-numeric:tabular-nums}
+#hud button,#sterzo{pointer-events:auto}
+#cartello{position:absolute;left:16px;top:16px;height:46px;display:flex;align-items:center;gap:12px;background:#fff;color:var(--ink);padding:0 34px 0 14px;font-size:22px;font-weight:700;white-space:nowrap;clip-path:polygon(0 0,calc(100% - 20px) 0,100% 50%,calc(100% - 20px) 100%,0 100%);background:linear-gradient(90deg,#fff calc(100% - 26px),var(--rosso) 0)}
+#cartello span{font-weight:600;color:var(--mut);font-size:19px}
+#mini{position:absolute;left:16px;bottom:16px;width:216px;height:216px;border-radius:50%;border:3px solid #fff;background:#dfe3c8;padding:0;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.35)}#mini canvas{width:100%;height:100%;display:block}
+#tasti{position:absolute;right:16px;top:16px;display:flex;gap:6px}#tasti button{background:var(--lastra);border-color:transparent;color:#fff}#tasti button[aria-pressed=false]{text-decoration:line-through;opacity:.7}
+#quadro{position:absolute;right:16px;bottom:16px;width:252px;background:var(--lastra);border-radius:6px;padding:10px 14px 12px;display:grid;gap:9px}
+#vel{display:flex;align-items:flex-end;justify-content:space-between}#vel b{font-size:68px;line-height:.8;font-weight:800}#vel div{text-align:right;font-size:17px;font-weight:600;line-height:1.1}#marcia{font-size:34px;font-weight:800;display:block;line-height:1}
+#giri{height:9px;background:rgba(255,255,255,.2);border-radius:2px;overflow:hidden}#giri i{display:block;height:100%;width:100%;background:#fff;transform-origin:0 0;transform:scaleX(.1)}#giri i.alto{background:var(--rosso)}
+#leve{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}#leve button,#aux button,#blocchi button{background:rgba(255,255,255,.12);border-color:transparent;color:#fff;min-height:40px;padding:2px 4px;font-size:18px;line-height:1.05}#leve button[aria-pressed=true]{background:#fff;color:var(--ink)}#aux button[aria-pressed=true],#blocchi button[aria-pressed=true]{background:var(--rosso)}
+#aux{display:grid;grid-template-columns:repeat(2,1fr);gap:4px}#blocchi{display:grid;grid-template-columns:repeat(3,1fr);gap:3px 4px}#blocchi span{grid-column:1/-1;font-size:15px;font-weight:600;line-height:1}#quadro #aux button,#quadro #blocchi button{font-size:15px;padding:0}
+#hud #b-assetto{background:rgba(255,255,255,.12);border-color:transparent;color:#fff;min-height:44px;padding:3px 32px 4px 10px;font-size:19px;line-height:1.05;text-align:left;position:relative}#b-assetto span,#b-assetto small{display:block}#b-assetto small{font-size:15px;font-weight:600}#b-assetto::after{content:"";position:absolute;right:13px;top:50%;width:9px;height:9px;margin-top:-8px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}#b-assetto[aria-expanded=true]::after{margin-top:-2px;transform:rotate(225deg)}#hud #b-assetto.bloccato{background:var(--rosso)}#assetto{display:contents}
+#incl{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:10px}#incl div{width:122px;height:78px;background:var(--lastra);border-radius:6px;position:relative;overflow:hidden}#incl svg{position:absolute;inset:0;width:100%;height:100%}#incl b{position:absolute;right:8px;top:2px;font-size:20px;font-weight:700}#incl div.rosso{background:rgba(190,24,20,.88)}
+#msg{position:absolute;left:50%;top:21%;transform:translateX(-50%);max-width:min(92%,640px);background:var(--ink);color:#fff;padding:8px 18px 10px;border-radius:4px;font-size:25px;font-weight:700;line-height:1.15;text-align:center;opacity:0;transition:opacity .25s}#msg.su{opacity:1}
+#hud #b-ripara{position:absolute;left:50%;bottom:106px;transform:translateX(-50%);border-color:#fff;color:#fff;white-space:nowrap;background:linear-gradient(90deg,var(--rosso) var(--q,0%),var(--ink) var(--q,0%))}
+#meta{position:absolute;left:16px;top:68px;background:var(--lastra);padding:5px 12px 6px;border-radius:4px;font-size:18px;font-weight:600}
+#tocco{position:absolute;inset:auto 12px 14px;display:none;justify-content:space-between;align-items:flex-end}
+#sterzo{width:min(210px,40cqw);height:86px;background:var(--lastra);border:2px solid rgba(255,255,255,.65);border-radius:43px;position:relative;touch-action:none;display:flex;justify-content:space-between;align-items:center;padding:0 14px}#sterzo svg{width:26px;pointer-events:none}#pomo{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:rgba(255,255,255,.9);pointer-events:none}
+#pedali{display:grid;grid-template-columns:72px 72px;gap:8px}#pedali button{height:88px;background:var(--lastra);border-color:rgba(255,255,255,.65);color:#fff;touch-action:none;padding:0}#pedali #t-mano{grid-column:1/-1;height:44px;font-size:16px}#pedali button.giu{background:linear-gradient(to top,var(--rosso) var(--q,100%),var(--lastra) var(--q,100%))}
+.tocca #tocco{display:flex}
+.velo{position:absolute;inset:0;display:grid;align-items:end;justify-items:start;padding:clamp(12px,3cqw,36px)}
+.carta{background:#fff;border-radius:6px;padding:clamp(16px,2.4cqw,26px);width:min(480px,100%);display:grid;gap:14px;max-height:100%;overflow-y:auto}
+h1{font-size:clamp(34px,5cqw,48px);line-height:1;font-weight:800}.nota{color:var(--mut);font-size:15px}
+.fila{display:flex;flex-wrap:wrap;gap:6px}.scelte button[aria-pressed=true]{background:var(--ink);color:#fff}
+#tinte button{width:44px;padding:0;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--riga)}#tinte button[aria-pressed=true]{box-shadow:0 0 0 3px var(--rosso)}
+#via{background:var(--rosso);border-color:var(--rosso);color:#fff;font-size:28px;font-weight:800;min-height:60px;width:100%}#via:hover{background:#b91a17}
+.barra{height:12px;background:var(--riga);border-radius:2px;overflow:hidden}.barra i{display:block;height:100%;width:2%;background:var(--rosso)}
+.due{display:grid;gap:14px}.com{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 14px;font-size:15px;margin:0}.com dt{font:700 17px/1.35 "Barlow Condensed",sans-serif}.com dd{margin:0;color:var(--mut)}
+#grande{position:absolute;inset:0;background:#cfd8c0}#grande canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#gtop{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}#gtop>*{pointer-events:auto}#gtop p{background:#fff;padding:9px 14px;border-radius:4px;font-size:15px;line-height:1.3;max-width:440px}
+#gbot{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}#attr{margin-left:auto;background:rgba(255,255,255,.88);padding:2px 8px;font-size:13px}#attr a{color:inherit}#porta{background:var(--rosso);border-color:var(--rosso);color:#fff}
+@container (max-width:900px) or (max-height:540px){#mini{width:112px;height:112px;left:12px;top:64px;bottom:auto}#cartello{left:12px;top:12px;height:40px;font-size:18px;gap:8px;padding-left:10px}#cartello span{font-size:16px}#tasti{right:12px;top:12px;gap:4px}#tasti button{padding:2px 9px;font-size:16px;min-height:40px}#meta{left:12px;top:182px;font-size:16px}
+#quadro{width:200px;right:12px;top:60px;bottom:auto;padding:8px 10px 9px;gap:6px}#vel b{font-size:46px}#marcia{font-size:26px}#vel div{font-size:15px}#incl div{width:92px;height:58px}#incl b{font-size:16px;right:6px}#leve button,#aux button{min-height:40px;font-size:16px}#blocchi span{display:none}#quadro #blocchi button,#quadro #aux button{font-size:14px}#msg{font-size:20px}}
+@container (max-width:560px){#tasti button{font-size:15px;padding:2px;flex:1 1 auto!important}#cartello{top:60px;max-width:calc(100% - 24px)}#tasti{left:12px;right:12px;justify-content:space-between}#tasti button{flex:1}#mini{top:108px}#quadro{top:108px}#meta{top:226px}#msg{top:42%}.tocca #incl{bottom:176px}.tocca #b-ripara{bottom:246px!important}}
+@container (max-height:540px){#quadro{width:190px}#incl{bottom:12px}#hud #b-ripara{bottom:68px;min-height:40px;font-size:16px}#incl div{width:84px;height:50px}.tocca #pedali{grid-template-columns:repeat(3,64px)}.tocca #pedali #t-mano{grid-column:auto;height:80px}#pedali button{height:80px}#pedali #t-mano{order:-1}#via{min-height:48px;font-size:23px}h1{font-size:28px}.carta{gap:9px;width:min(560px,100%)}#msg{top:26%}}
+@container (max-height:540px) and (min-width:600px){.velo{padding:10px 12px;align-items:center}#menu .carta{width:min(860px,100%);grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:20px;align-items:start;padding:14px 16px}#menu .carta>:not(.due){grid-column:1/-1}.com{grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr)}.due{display:grid;gap:9px}}
+@container (max-height:420px){#quadro{width:296px;grid-template-columns:104px 1fr;column-gap:10px}#vel{grid-area:1/1}#giri{grid-area:2/1/3/3}#b-assetto{grid-area:1/2}#quadro.aperto #b-assetto{grid-area:5/1}#quadro.aperto #b-assetto small{display:none}#quadro.aperto #b-assetto{padding-right:28px}#leve{grid-area:1/2}#blocchi{grid-area:4/1/5/3}#aux{grid-area:5/2}#vel b{font-size:40px}}
+@container (max-height:345px){#quadro{width:244px;grid-template-columns:86px 1fr;column-gap:6px}#vel b{font-size:34px}.tocca #pedali button,.tocca #pedali #t-mano{height:68px}#sterzo{height:72px}#leve button,#aux button,#blocchi button{min-height:36px}#hud #b-assetto{font-size:17px;padding:2px 20px 3px 8px;white-space:nowrap}#b-assetto small{font-size:14px}#b-assetto::after{right:8px;width:7px;height:7px}#quadro.aperto #b-assetto{padding-right:20px}#quadro #aux button{font-size:13px}}
+@media(prefers-reduced-motion:reduce){#msg{transition:none}}
+</style></head><body>
+<div id="gioco"><canvas id="scena" aria-label="Vista di guida"></canvas>
+ <div id="hud" hidden>
+  <div id="cartello"><b id="luogo">Colle di Tenda</b><span id="quota"></span></div>
+  <div id="meta" hidden></div>
+  <button id="mini" aria-label="Apri la mappa grande"><canvas id="minic"></canvas></button>
+  <div id="tasti"><button id="b-vista">Visuale</button><button id="b-dritta">Raddrizza</button><button id="b-audio" aria-pressed="true">Audio</button><button id="b-gira" hidden>Ruota</button><button id="b-menu">Menu</button></div>
+  <div id="incl"><div id="i-b"><svg viewBox="0 0 122 78"><g id="g-b"><path d="M-60 69H190" stroke="#fff" stroke-width="2"/><g id="lato" transform="matrix(-1 0 0 1 122 0)"><path d="M27 52V41l24-4 11-13h32l3 13v15z" fill="#fff"/><path d="M57 37l8-9h10v9zM79 28h11l1 9H79z" fill="#17171a"/><circle cx="42" cy="56" r="10" fill="#17171a" stroke="#fff" stroke-width="4"/><circle cx="84" cy="56" r="10" fill="#17171a" stroke="#fff" stroke-width="4"/></g></g></svg><b id="n-b">0°</b></div>
+  <div id="i-r"><svg viewBox="0 0 122 78"><g id="g-r"><path d="M-60 69H190" stroke="#fff" stroke-width="2"/><g id="dietro"><path d="M36 37l5-15h40l5 15v21H36z" fill="#fff"/><path d="M42 36l4-10h30l4 10z" fill="#17171a"/><path d="M36 54h11v13H36zM75 54h11v13H75z" fill="#fff" stroke="#17171a" stroke-width="2"/><circle cx="58" cy="45" r="9" fill="#17171a"/></g></g></svg><b id="n-r">0°</b></div></div>
+  <div id="quadro"><div id="vel"><b id="v">0</b><div><span id="marcia">1ª</span>km/h</div></div><div id="giri"><i id="gi"></i></div>
+   <button id="b-assetto" aria-expanded="false" aria-controls="assetto"><span id="as-t">4H</span><small id="as-n">Trazione e blocchi</small></button>
+   <div id="assetto" hidden><div id="leve" role="group" aria-label="Trazione"><button data-t="2H">2H</button><button data-t="4H">4H</button><button data-t="4L">4L</button></div>
+   <div id="blocchi" role="group" aria-label="Blocco dei differenziali"><span>Blocchi</span><button id="b-bd" aria-pressed="false">Davanti</button><button id="b-bc" aria-pressed="true">Centrale</button><button id="b-bp" aria-pressed="false">Dietro</button></div>
+   <div id="aux"><button id="b-gomme">1,8 bar</button><button id="b-tiro" aria-pressed="false">Verricello</button></div></div></div>
+  <button id="b-ripara" hidden></button>
+  <div id="msg" role="status"></div>
+  <div id="tocco"><div id="sterzo" role="slider" aria-label="Sterzo: tocca e scorri" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0"><svg viewBox="0 0 24 24" fill="#fff"><path d="M16 4 6 12l10 8z"/></svg><i id="pomo"></i><svg viewBox="0 0 24 24" fill="#fff"><path d="m8 4 10 8-10 8z"/></svg></div><div id="pedali"><button id="t-mano">Freno a mano</button><button id="t-freno">Freno</button><button id="t-gas">Gas</button></div></div>
+ </div>
+ <div class="velo" id="attesa"><div class="carta"><h1>Fuoristrada al Colle di Tenda</h1><p id="attesa-t">Carico le montagne.</p><div class="barra"><i id="barra"></i></div></div></div>
+ <div class="velo" id="menu" hidden><div class="carta"><div class="due"><h1>Fuoristrada al Colle di Tenda</h1>
+  <p>139 km di strade e sterrate vere tra Limone, i forti e la Via del Sale. Vai dove vuoi, anche fuori pista.</p>
+  <button id="via">Parti</button>
+  <button id="m-gira" hidden>Gioca in orizzontale</button></div>
+  <div class="due"><div class="fila scelte" id="auto" role="group" aria-label="Auto"></div>
+  <p class="nota" id="scheda"></p>
+  <div class="fila scelte" id="partenze" role="group" aria-label="Partenza"></div>
+  <div class="fila" id="tinte" role="group" aria-label="Colore"></div>
+  <div class="fila scelte" id="cambio" role="group" aria-label="Cambio"><button data-c="auto">Marce automatiche</button><button data-c="man">Marce a mano</button><button id="m-danni" aria-pressed="true">Danni attivi</button><button id="m-solchi">Spiana i solchi</button></div></div>
+  <dl class="com" id="comandi"></dl>
+  <p class="nota" id="trovati"></p></div></div>
+ <div id="grande" hidden><canvas id="gmappa" aria-label="Mappa: tocca per mettere una meta"></canvas><div id="gtop"><p id="ginfo">Tocca un punto per mettere la meta.</p><button id="chiudi">Chiudi</button></div>
+  <div id="gbot"><button id="gpiu" aria-label="Ingrandisci">+</button><button id="gmeno" aria-label="Riduci">−</button><button id="gqui">Dove sono</button><button id="porta" hidden>Portami qui</button><button id="togli" hidden>Togli meta</button><span id="attr">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, Overture Maps, rilievo Mapzen</span></div></div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="terreno.js"></script>
+<script src="solchi.js"></script>
+<script src="fisica.js"></script>
+<script src="mondo.js"></script>
+<script src="vitara.js"></script>
+<script src="pickup.js"></script>
+<script src="camion.js"></script>
+<script src="gioco.js"></script>
+</body></html>
