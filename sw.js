@@ -1,19 +1,19 @@
 // Tiene il gioco sul telefono e lo aggiorna. File creato da strumenti/prepara.js: non modificarlo a mano.
 'use strict';
-const VERSIONE='f2c43d08c6', FILE={
- "index.html": "33d96fcd6d8772f6",
+const VERSIONE='0583b412dd', FILE={
+ "index.html": "cdc79793514bc95b",
  "app.js": "410b9d2422af75fd",
  "three.min.js": "170c6789f43217c9",
  "manifest.webmanifest": "9e3c8ae276f93c2d",
- "terreno.js": "a27d3f0ce182456e",
- "solchi.js": "6fc543def3d5c292",
- "fisica.js": "13d867212fb524fa",
- "mondo.js": "bf96f7ab02031bd4",
- "stile.js": "ff7c6aaf5b7215a4",
+ "terreno.js": "1be15692636fc9ba",
+ "solchi.js": "86e84c26e9022096",
+ "fisica.js": "2c30452eb5db2176",
+ "mondo.js": "fa212ce952a0b820",
+ "stile.js": "b033d0423aff6d08",
  "vitara.js": "816ed9103a78931a",
  "pickup.js": "131a6368ac7c0dbd",
  "camion.js": "7874e02f2316dbed",
- "gioco.js": "eab6d3aa43135b9e",
+ "gioco.js": "071328dcb35c12be",
  "zona.json": "96d077426ca8c48c",
  "suoli.jpg": "b570f8c5b8c21aba",
  "rilievi.jpg": "edeec4cf80a3e672",
