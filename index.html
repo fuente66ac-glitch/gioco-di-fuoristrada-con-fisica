@@ -38,6 +38,7 @@ button:hover{background:#f0f0ec}button:disabled{opacity:.4;cursor:default}:focus
 #msg{position:absolute;left:50%;top:21%;transform:translateX(-50%);max-width:min(92%,640px);background:var(--ink);color:#fff;padding:8px 18px 10px;border-radius:4px;font-size:25px;font-weight:700;line-height:1.15;text-align:center;opacity:0;transition:opacity .25s}#msg.su{opacity:1}
 #hud #b-ripara{position:absolute;left:50%;bottom:106px;transform:translateX(-50%);border-color:#fff;color:#fff;white-space:nowrap;background:linear-gradient(90deg,var(--rosso) var(--q,0%),var(--ink) var(--q,0%))}
 #azioni{position:absolute;left:16px;bottom:246px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;width:max-content;max-width:216px}#hud #azioni button{background:#fff;border-color:#fff;color:var(--ink);text-align:left;line-height:1.1}#hud #azioni button:disabled{opacity:1;background:var(--lastra);border-color:transparent;color:#fff}
+#punti{position:absolute;inset:0;overflow:hidden}#punti i{position:absolute;left:-10px;top:-10px;width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--ink)}#punti i.si{left:-15px;top:-15px;width:30px;height:30px;background:var(--rosso);border-color:#fff}#hud #azioni button.forte{background:var(--rosso)}#azioni button{touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #meta{position:absolute;left:16px;top:68px;background:var(--lastra);padding:5px 12px 6px;border-radius:4px;font-size:18px;font-weight:600}
 #tocco{position:absolute;inset:auto 12px 14px;display:none;justify-content:space-between;align-items:flex-end}
 #sterzo{width:min(210px,40cqw);height:86px;background:var(--lastra);border:2px solid rgba(255,255,255,.65);border-radius:43px;position:relative;touch-action:none;display:flex;justify-content:space-between;align-items:center;padding:0 14px}#sterzo svg{width:26px;pointer-events:none}#pomo{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:rgba(255,255,255,.9);pointer-events:none}
@@ -77,6 +78,7 @@ h1{font-size:clamp(34px,5cqw,48px);line-height:1;font-weight:800}.nota{color:var
    <div id="assetto" hidden><div id="leve" role="group" aria-label="Trazione"><button data-t="2H">2H</button><button data-t="4H">4H</button><button data-t="4L">4L</button></div>
    <div id="blocchi" role="group" aria-label="Blocco dei differenziali"><span>Blocchi</span><button id="b-bd" aria-pressed="false">Davanti</button><button id="b-bc" aria-pressed="true">Centrale</button><button id="b-bp" aria-pressed="false">Dietro</button></div>
    <div id="aux"><button id="b-gomme">1,8 bar</button><button id="b-tiro" aria-pressed="false">Verricello</button></div></div></div>
+  <div id="punti" hidden aria-hidden="true"></div>
   <div id="azioni" role="group" aria-label="Mezzi e carrello"></div>
   <button id="b-ripara" hidden></button>
   <div id="msg" role="status"></div>
@@ -101,6 +103,7 @@ h1{font-size:clamp(34px,5cqw,48px);line-height:1;font-weight:800}.nota{color:var
 <script src="terreno.js"></script>
 <script src="solchi.js"></script>
 <script src="fisica.js"></script>
+<script src="verricello.js"></script>
 <script src="cantiere.js"></script>
 <script src="mondo.js"></script>
 <script src="stile.js"></script>

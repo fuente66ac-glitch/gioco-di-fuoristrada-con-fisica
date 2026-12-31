@@ -11,7 +11,7 @@ Quando esce una versione nuova, nel menu del gioco compare «Aggiorna il gioco»
 
 ## Com'è fatto
 
-- `fisica.js` fisica dei mezzi, `terreno.js` e `solchi.js` terreno, solchi e scavi, `cantiere.js` escavatore e cassone ribaltabile, `mondo.js` base del paesaggio, `stile.js` il suo aspetto disegnato, `vitara.js`, `pickup.js`, `camion.js` (anche ribaltabile), `draga.js`, `toyota.js`, `panda.js`, `carrello.js` modelli dei mezzi, `gioco.js` comandi e schermate.
+- `fisica.js` fisica dei mezzi, `terreno.js` e `solchi.js` terreno, solchi e scavi, `cantiere.js` escavatore e cassone ribaltabile, `verricello.js` cavo e punti di attacco, `mondo.js` base del paesaggio, `stile.js` il suo aspetto disegnato, `vitara.js`, `pickup.js`, `camion.js` (anche ribaltabile), `draga.js`, `toyota.js`, `panda.js`, `carrello.js` modelli dei mezzi, `gioco.js` comandi e schermate.
 - `app.js` e `sw.js`: installazione, uso senza internet, aggiornamenti.
 - `pagina-claude/index.html`: la pagina originale, usata dal gioco su Claude con gli stessi file. `index.html` nasce da questa: non va modificato a mano.
 - `prove/`: controlli della fisica e dell'app.
@@ -26,6 +26,7 @@ Quando esce una versione nuova, nel menu del gioco compare «Aggiorna il gioco»
 - `V=camion node prove/campo.js`: gli ostacoli del campo prova (`V` può essere `vitara`, `crawler`, `camion`).
 - `V=crawler node prove/zona.js`: i dieci passaggi della zona crawler nei due versi.
 - `V=camion B=1 node prove/fango.js`: sei passaggi nel fango (`B`: 0 gomme gonfie, 1 sgonfie).
+- `node prove/verricello.js`: un mezzo ne raddrizza un altro, dal punto giusto e da quello sbagliato.
 - `node prove/carrello.js`: carrello vuoto e carico dietro ai mezzi che trainano, carico dalle rampe, urti.
 - `V=toyota node prove/suolo.js`: come cedono sabbia, argilla, prato e fango.
 - `node prove/app.js`: installazione, uso senza internet, aggiornamento (serve Playwright).
