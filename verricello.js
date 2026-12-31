@@ -8,7 +8,7 @@ const locale=(o,P)=>{ const r=[P[0]-o.x,P[1]-o.y,P[2]-o.z]; return [dot(r,o.f),d
 // ingombro della scocca rispetto al baricentro: [minimi, massimi]
 function sagoma(nome){ const V=Fisica.AUTO[nome],xc=(V.ant-.5)*V.L; if(V.cingoli) return [[-1.95,.45-V.h,-1.25],[1.95,2.75-V.h,1.25]]; const a=[9,9,9],b=[-9,-9,-9]; for(const p of V.punti) for(let i=0;i<3;i++){ a[i]=Math.min(a[i],p[i]); b[i]=Math.max(b[i],p[i]); } a[1]=Math.max(a[1],V.R*.8); a[0]-=xc; b[0]-=xc; a[1]-=V.h; b[1]-=V.h; return [a,b]; }
 // dove si può agganciare il cavo: ganci di traino, telaio vicino alle ruote, tetto (o sponde del cassone)
-function attacchi(nome){ const V=Fisica.AUTO[nome],xc=(V.ant-.5)*V.L,[a,b]=sagoma(nome),t=V.L*.36,L=[],lato=['sinistro','destro'],alti=V.cingoli?'cabina':nome==='cassonato'?'sponda':nome==='crawler'?'gabbia':'tetto';
+function attacchi(nome_){ const nome=nome_.replace('c_',''),V=Fisica.AUTO[nome],xc=(V.ant-.5)*V.L,[a,b]=sagoma(nome),t=V.L*.36,L=[],lato=['sinistro','destro'],alti=V.cingoli?'cabina':nome==='cassonato'?'sponda':nome==='crawler'?'gabbia':'tetto';
   const gy=V.gancio[1]; L.push({n:'gancio davanti',p:[b[0],gy,0]},{n:'gancio dietro',p:[a[0],V.traino?V.traino[1]-V.h:gy,0]});
   for(const [i,z] of [a[2],b[2]].entries()){ L.push({n:`telaio davanti, lato ${lato[i]}`,p:[t-xc,a[1]+.12,z]},{n:`telaio dietro, lato ${lato[i]}`,p:[-t-xc,a[1]+.12,z]}); const y=nome==='cassonato'?1.95-V.h:b[1],x=nome==='cassonato'?-1-xc:nome==='camion'?-1.1-xc:nome==='toyota'?-.35-xc:-.3-xc; L.push({n:`${alti}, lato ${lato[i]}`,p:[x,y,z]}); } return L; }
 // il tratto A-B attraversa la scatola? (la pelle non conta)
