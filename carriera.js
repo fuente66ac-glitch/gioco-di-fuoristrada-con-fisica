@@ -9,14 +9,14 @@ const MODIFICHE={
  gancio:{nome:'Gancio di traino',nota:'Serve per i carrelli.',p:{panda:400,vitara:500,cassonato:1800,camion:1800}},
  gomme:{nome:'Gomme da fango',nota:'Più presa su fango e terra, meno su asfalto.',p:{panda:400,vitara:600,toyota:900,cassonato:2000,camion:2000}},
  assetto:{nome:'Assetto rialzato',nota:'Passa più alto e le ruote scendono di più; in curva piega di più.',p:{panda:600,vitara:900,toyota:1300,camion:2500}},
- blocchi:{nome:'Blocchi dei differenziali',nota:'Le ruote di un ponte girano unite: si passa anche con una ruota in aria.',p:{panda:800,vitara:1200,toyota:2200},di:{panda:'Blocco dietro',vitara:'Blocco davanti',toyota:'Blocchi davanti e dietro'}},
+ blocchi:{nome:'Blocchi dei differenziali',nota:'Le ruote di un ponte girano unite: si passa anche con una ruota in aria.',p:{panda:800,vitara:1800,toyota:2200},di:{panda:'Blocco dietro',vitara:'Blocchi davanti e dietro',toyota:'Blocchi davanti e dietro'}},
  verricello:{nome:'Verricello potente',nota:'Tira il 60% in più.',p:{panda:500,vitara:700,toyota:1000,crawler:900,cassonato:2000,camion:2000}},
  scudo:{nome:'Protezioni sotto',nota:'Sterzo più difficile da piegare e botte meno care; pesa un po’.',p:{panda:300,vitara:450,toyota:700,crawler:700,cassonato:1500,camion:1500}},
  presa:{nome:'Presa d’aria alta',nota:'Guadi più profondi e filtro che dura il doppio.',p:{panda:300,vitara:450}},
  motore:{nome:'Motore potenziato',nota:'Il 22% di coppia in più, ma l’olio dura meno.',p:{panda:1000,vitara:1500,toyota:2200,crawler:2200,cassonato:4000,camion:4000}},
  benna:{nome:'Benna grande',nota:'Da 0,5 a 0,75 m³, un po’ più lenta.',p:{draga:3000}}};
 const copia=o=>JSON.parse(JSON.stringify(o)), STOCK=copia(Fisica.AUTO), ALZA={panda:.04,vitara:.05,toyota:.06,camion:.07}, BENNA=copia(Cantiere.B);
-STOCK.vitara.blocchi=1; STOCK.toyota.blocchi=0; // di serie la Vitara ha solo il blocco dietro, il Toyota nessuno
+STOCK.vitara.blocchi=0; STOCK.toyota.blocchi=0; // di serie la Vitara ha l'autobloccante dietro, il Toyota niente
 for(const k of ['panda','vitara','cassonato','camion']) STOCK[k].traino0=STOCK[k].traino, delete STOCK[k].traino;
 STOCK.panda.traino0=[-1.86,.42];
 // dove sta il carico (dal centro del passo, da terra) e quanto ne porta ogni mezzo, kg; m: quanto rende in più
