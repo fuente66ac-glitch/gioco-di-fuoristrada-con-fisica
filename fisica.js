@@ -108,6 +108,7 @@ function passo(S,c,T,DT){
     // terra e acqua: asciutta la sabbia cede e l'argilla tiene; bagnata è il contrario, l'argilla diventa sapone e si attacca alle gomme
     const ba=T.bagna||0,ar=w.ar=T.argilla?T.argilla(P[0],P[2]):.5,su=(1-.7*(T.gh||0))*(T.vc===2&&T.vd<T.vw?.65:1),TE=[1-(.12+.16*ar)*ba,1+su*lerp(lerp(-.09,.03,ar),lerp(0,-.5,ar),ba),1-.16*ba,1-.1*ba,1-.22*ba]; mo=(pes[1]*su*lerp((1-ar)*.12,ar*.3,ba)+pes[0]*ar*ba*.16)*VIT.largo; rr=pes[1]*su*(1-ar)*(1-ba)*.016;
     for(let k=0;k<5;k++){ mu+=pes[k]*FONDI[k].mu*VIT.presa[k]*TE[k]; rr+=pes[k]*FONDI[k].rr; mo+=pes[k]*FONDI[k].molle*VIT.largo; if(pes[k]>q){ q=pes[k]; b=k; } } w.fondo=b; w.mo=mo; w.pol=0; for(let k=0;k<5;k++) w.pol+=pes[k]*FONDI[k].polvere; w.pol*=Math.max(0,1-ba*1.6)*(1.25-.4*ar);
+    if(!pia&&T.sciolta>.02){ /* terra di riporto ancora gonfia: cede, frena e tiene meno, finché i passaggi non la compattano */ const s=liscio(.02,.2,T.sciolta)*(1-pes[2]-pes[4]); mo+=.35*s*VIT.largo; rr+=.012*s; mu*=1-(.16+.1*ba)*s; }
     // affondamento nel morbido: cresce quando la ruota pattina e scava, si riprende avanzando; gomme sgonfie galleggiano
     const strizza=Math.abs(w.sl||0),av=Math.hypot(S.vx,S.vz); w.scavo=clamp(w.scavo+DT*(mo>.05&&w.N>200?strizza*.028*mo*(1-.45*basso):0)-DT*w.scavo*(av*.55+(mo<.05?3:0)),0,.2*mo+.001); w.af=(mo*.055*(1-.5*basso)/(1+Math.max(0,-(T.solco||0))/.05)+w.scavo*(S.segna?.4:1))*(w.N>50?1:.6);
     const H=(hx+kx+hz+kz+2*h0)/6-w.af; let n=norma([(kx-hx)/(2*e),1,(kz-hz)/(2*e)]),D=R0-(P[1]-H)*n[1]; const t=norma(cross(n,cross(w.fw,n)));
@@ -115,7 +116,7 @@ function passo(S,c,T,DT){
     if(piu>0){ const k=Math.max(D,.004); n=norma([n[0]*k+ex[0],n[1]*k+ex[1],n[2]*k+ex[2]]); D=Math.max(D,0)+piu; } /* si parte da zero e si cresce: uno spigolo che entra non dà una martellata */
     w.fango=clamp((w.fango||0)+DT*(b===3&&w.N>100?.55*(1-(w.fango||0))-.9*(w.fango||0)*clamp((Math.abs(w.om)*R0-4)/7,0,1):/* girando forte i tasselli si liberano */ b===1&&ba*ar*su>.35&&w.N>100?.12*ba*ar:-(.04+Math.abs(w.om)*.012+(w.acqua>0?1:0))),0,1);
     w.n=n; w.D=Math.min(D,VIT.schiaccia); const so=pes[0]+pes[1]+pes[3],P0=Math.min(VIT.pmax||1e9,VIT.bar[0]*100+30); let pre=1; if(so>.02){ const p=Math.min(VIT.pmax||1e9,S.bar*100+30)*Math.pow(clamp(w.N/F0[an?0:1],.25,3),.35); pre=clamp(taglio(pes,ar,ba,p)/taglio(pes,ar,ba,P0),.75,1.45); }
-    w.mu=mu*(1+basso*(pes[2]*.13-pes[4]*.04)+so*(pre-1))*(b===3?1.04-.12*w.fango:1-.28*w.fango)*(w.giu?.72:1);
+    w.mu=mu*(1+basso*(pes[2]*.13-pes[4]*.04)+so*(pre-1)+pes[1]*(1-ar)*(1-ba)*.1*basso/* impronta più lunga: la sabbia fa in tempo a reggere la spinta */)*(b===3?1.04-.12*w.fango:1-.28*w.fango)*(w.giu?.72:1);
     // oltre il picco: roccia e asfalto calano, le radici si strappano, l'argilla asciutta si sgretola; nella sabbia e nel fango no
     w.cala=(pes[2]+pes[4])*.14+pes[0]*.13+pes[1]*ar*.12*(1-.5*ba);
     // la terra morbida sta in serie con la gomma: più cedevole, e assorbe i rimbalzi
@@ -157,7 +158,7 @@ function passo(S,c,T,DT){
       // i bracci e il centro di rollio portano una parte delle forze direttamente, senza passare dalle molle
       const Fd=dot(F,d),Ff=dot(F,f),br=(a?-1:1)*VIT.bracci[a]*Ff,V=(i&1?-1:1)*S.asse[a]/VIT.c+br; lat[a]+=Fd;
       const pa=S.pa,pw=S.pw,h=w.hr,az=(pa[0]+pw[1]*h[2]-pw[2]*h[1])*u[0]+(pa[1]+pw[2]*h[0]-pw[0]*h[2])*u[1]+(pa[2]+pw[0]*h[1]-pw[1]*h[0])*u[2]; w.vc+=dt*((Fu-Fm_+V)/VIT.mw-az); w.c+=w.vc*dt; tor[a]+=(i&1?1:-1)*Fm_*VIT.c/2; const cd=w.c+z_; if(cd<VIT.giu[a]){ w.c=VIT.giu[a]-z_; if(w.vc<0) colpo_(w); } else if(cd>VIT.su[a]+.06){ w.c=VIT.su[a]+.06-z_; if(w.vc>0) colpo_(w); } else w.fine=false;
-      app(w.br,F[0]-Fu*u[0],F[1]-Fu*u[1],F[2]-Fu*u[2]); app(w.hr,(Fm_-br)*u[0],(Fm_-br)*u[1],(Fm_-br)*u[2]); w.om-=dt*Fl*Re/VIT.Iw; w.Fl=Fl; w.Fs=Fs; if(!a){ const sat=N>50?Math.min(1,Math.abs(Fs)/(N*w.mu)):0; w.torna=Fs*(R0*.05+VIT.orma*.28*(1-sat)); w.spinge=cx+N*dot(w.n,f); } }
+      /* in curva il fianco della gomma si piega e l'appoggio si sposta sotto il mezzo: si corica prima */ w.lt=(w.lt||0)+(clamp(Fs/(w.kt*.6),-.07,.07)-(w.lt||0))*Math.min(1,dt*70); { const q=w.lt*N,a=w.s,b=w.n; Mx+=q*(a[1]*b[2]-a[2]*b[1]); My+=q*(a[2]*b[0]-a[0]*b[2]); Mz+=q*(a[0]*b[1]-a[1]*b[0]); } app(w.br,F[0]-Fu*u[0],F[1]-Fu*u[1],F[2]-Fu*u[2]); app(w.hr,(Fm_-br)*u[0],(Fm_-br)*u[1],(Fm_-br)*u[2]); w.om-=dt*Fl*Re/VIT.Iw; w.Fl=Fl; w.Fs=Fs; if(!a){ const sat=N>50?Math.min(1,Math.abs(Fs)/(N*w.mu)):0; w.torna=Fs*(R0*.05+VIT.orma*.28*(1-sat)); w.spinge=cx+N*dot(w.n,f); } }
     S.torce=clamp(S.torce+dt*20*((tor[1]-tor[0])/2/VIT.telaio-S.torce),-.2,.2); // il telaio si torce: davanti e dietro non rollano uguali
     // coppia che la scocca dà a ogni asse lungo X: forze laterali al centro di rollio, più l'albero di trasmissione sui ponti rigidi
     for(let a=0;a<2;a++){ const Q=-lat[a]*VIT.rollo[a]-(VIT.rigido[a]?S.alb[a]:0); S.asse[a]+=(Q-S.asse[a])*Math.min(1,dt*150); Mx-=S.asse[a]*f[0]; My-=S.asse[a]*f[1]; Mz-=S.asse[a]*f[2]; }

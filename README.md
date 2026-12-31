@@ -26,6 +26,8 @@ Quando esce una versione nuova, nel menu del gioco compare «Aggiorna il gioco»
 - `V=camion node prove/campo.js`: gli ostacoli del campo prova (`V` può essere `vitara`, `crawler`, `camion`).
 - `V=crawler node prove/zona.js`: i dieci passaggi della zona crawler nei due versi.
 - `V=camion B=1 node prove/fango.js`: sei passaggi nel fango (`B`: 0 gomme gonfie, 1 sgonfie).
+- `V=toyota node prove/scavi.js`: terra di riporto che si compatta, ciglio dello scavo che cede sotto il peso, gomma che si piega in curva.
+- `node prove/buca.js`: l'escavatore cade in uno scavo e tocca le pareti.
 - `node prove/verricello.js`: un mezzo ne raddrizza un altro, dal punto giusto e da quello sbagliato.
 - `node prove/carrello.js`: carrello vuoto e carico dietro ai mezzi che trainano, carico dalle rampe, urti.
 - `V=toyota node prove/suolo.js`: come cedono sabbia, argilla, prato e fango.
