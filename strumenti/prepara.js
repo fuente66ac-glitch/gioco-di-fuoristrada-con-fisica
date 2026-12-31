@@ -3,7 +3,7 @@
 // Adatta pagina-claude/index.html (librerie e font locali, installazione) in index.html e riscrive sw.js con l'elenco dei file e le loro impronte.
 'use strict';
 const fs=require('fs'),path=require('path'),{createHash}=require('crypto'),Q=path.join(__dirname,'..');
-const GIOCO=['terreno.js','solchi.js','fisica.js','mondo.js','stile.js','vitara.js','pickup.js','camion.js','toyota.js','carrello.js','gioco.js','zona.json','suoli.jpg','rilievi.jpg'];
+const GIOCO=['terreno.js','solchi.js','fisica.js','mondo.js','stile.js','vitara.js','pickup.js','camion.js','toyota.js','panda.js','carrello.js','gioco.js','zona.json','suoli.jpg','rilievi.jpg'];
 {
   let h=fs.readFileSync(path.join(Q,'pagina-claude','index.html'),'utf8'); const cambia=(a,b)=>{ if(!a.test(h)) throw Error('pagina-claude/index.html è cambiato: non trovo '+a); h=h.replace(a,b); };
   cambia(/<meta name="claude:search" content="([^"]*)">/,'<meta name="description" content="Gioco di fuoristrada 3D con fisica realistica sulle montagne vere del Colle di Tenda. Si installa sul telefono e funziona anche senza internet.">\n<link rel="manifest" href="manifest.webmanifest">\n<link rel="icon" href="icone/icona-192.png">\n<link rel="apple-touch-icon" href="icone/icona-180.png">\n<meta name="theme-color" content="#17171a">\n<meta name="mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-capable" content="yes">\n<meta name="apple-mobile-web-app-title" content="Fuoristrada">');

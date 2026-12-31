@@ -10,7 +10,9 @@ const LARGH=[3.7,2.5,1.75,0,0]; // semilarghezza per classe: statale, asfaltata,
 // Nel solco infangato si raccoglie l'acqua: profondità della pozza
 // Gradoni della zona crawler: posizione e altezza di ogni salto
 const GRADONI=[[-28,.45],[-17,.62],[-6,.78],[6,.9]];
-const PASSAGGI=[['Dossi incrociati',-32,41,'facile'],['Sassaia',-16,43,'medio'],['Gradoni',0,33,'medio'],['Canyon',16,40,'difficile'],['Parete',32,20,'difficile']]; // nome, z dal centro della zona, mezza lunghezza, difficoltà
+const PASSAGGI=[['Dossi incrociati',-32,41,'facile'],['Sassaia',-16,43,'medio'],['Gradoni',0,33,'medio'],['Canyon',16,40,'difficile',1.5,7.5],['Parete',32,20,'difficile'],
+  ['Lastre',-51,43,'medio'],['Trincea',-70,42,'medio',2,9],['Cresta',-90,38,'difficile',2.2,10],['Scalinata',-110,40,'difficile'],['Cava',-133,27,'estremo']]; // nome, z dal centro della zona, mezza lunghezza, difficoltà, serpentina (ampiezza e passo)
+const SCALINI=[[-31,.5],[-20,.6],[-9,.7],[2,.8],[13,.9]];
 const pozza=(d,m)=>clamp((-d-.05)*.55,0,.09)*liscio(.35,.75,m);
 class Terreno{
   constructor(Z){
@@ -21,14 +23,15 @@ class Terreno{
     let r=12345; const caso=()=>((r=Math.imul(r^r>>>15,2246822519)+0x9e3779b9|0)>>>0)/4294967296; this.R=new Float32Array(65536); for(let i=0;i<65536;i++)this.R[i]=caso();
     this.campo={x:1080,z:-320,a:44,b:33}; this.campo.h=this.base(1080,-320)+.3;
     this.vie=Z.strade.filter(s=>s[0]<4).map(s=>({c:s[0],n:s[1],p:s[2]})); this.collegaCampo();
-    this.zona={x:1226,z:-318,a:56,b:41}; this.collegaZona();
+    this.zona={x:1226,z:-318,a:56,b:41,n:147}; this.collegaZona();
     this.seg=[]; for(const v of this.vie) for(let i=0;i+5<v.p.length;i+=3) this.seg.push([...v.p.slice(i,i+6).map(k=>k/10),v.c,LARGH[v.c]]);
     this.nS=this.seg.length; for(const [w,p] of Z.fiumi) for(let i=0;i+5<p.length;i+=3) this.seg.push([...p.slice(i,i+6).map(k=>k/10),9,w]);
     this.griglia(); this.cs=new Map(); this.co=new Map(); this.mossi=[]; this.pioggia=this.bagna=0; this.pianale=null; this.piano=false; this.mezzi=[]; this.abbattuti=new Map(); this.caduti=[]; this.cadenti=[]; this.tocca=null; this.muri(); this.rh=0;
   }
   collegaCampo(){ const c=this.campo; let m=1e9,q; for(const v of this.vie) if(v.c===2) for(let i=0;i<v.p.length;i+=3){ const x=v.p[i]/10,z=v.p[i+1]/10,d=Math.hypot(x-c.x+c.a,z-c.z); if(d<m){ m=d; q=[x,z,v.p[i+2]/10]; } } const e=[c.x-c.a+4,c.z,c.h],n=Math.ceil(m/8),p=[]; for(let i=0;i<=n;i++) for(let k=0;k<3;k++) p.push(Math.round(lerp(q[k],e[k],i/n)*10)); this.vie.push({c:2,n:-1,p}); }
   // Sterrata dal lato est del campo prova all'inizio della zona crawler
-  collegaZona(){ const c=this.campo,z=this.zona,a=[c.x+c.a-2,c.z,c.h],e=[z.x-z.a+7,z.z,this.base(z.x-z.a+7,z.z)],n=6,p=[]; for(let i=0;i<=n;i++) for(let k=0;k<3;k++) p.push(Math.round(lerp(a[k],e[k],i/n)*10)); this.vie.push({c:2,n:-1,p}); }
+  collegaZona(){ const c=this.campo,z=this.zona,a=[c.x+c.a-2,c.z,c.h],e=[z.x-z.a+7,z.z,this.base(z.x-z.a+7,z.z)],n=6,p=[]; for(let i=0;i<=n;i++) for(let k=0;k<3;k++) p.push(Math.round(lerp(a[k],e[k],i/n)*10)); this.vie.push({c:2,n:-1,p});
+    const q=[]; for(let v=0;v>=-140;v-=10){ const X=z.x-50+1.2*Math.sin(v/17),Z=z.z+v; q.push(Math.round(X*10),Math.round(Z*10),Math.round(this.base(X,Z)*10)); } this.vie.push({c:2,n:-1,p:q}); } // la pista che porta ai passaggi a nord
   griglia(){ const C=this.C=32,G=this.G=this.w/C,L=Array.from({length:G*G},()=>[]); this.seg.forEach((s,k)=>{ const m=s[6]===9?8:s[7]+9,c=v=>clamp(Math.floor((v+this.w/2)/C),0,G-1); for(let j=c(Math.min(s[1],s[4])-m);j<=c(Math.max(s[1],s[4])+m);j++)for(let i=c(Math.min(s[0],s[3])-m);i<=c(Math.max(s[0],s[3])+m);i++)L[j*G+i].push(k); }); this.celle=L; this.laghi=this.Z.laghi.map(([x,z,r,h,n])=>({x,z,r,h:h-.35,n})); }
   base(x,z){ // B-spline cubica sulle quote: superficie liscia anche nella pendenza
     const N=this.n,H=this.H; let a=clamp((x+this.w/2)/this.s,1,N-2.001),b=clamp((z+this.w/2)/this.s,1,N-2.001); const i=a|0,j=b|0; a-=i; b-=j;
@@ -47,7 +50,7 @@ class Terreno{
   // Quota del suolo. fine=false tralascia le asperità piccole (serve al disegno in lontananza). Lascia in this.* strada, torrente, fango e acqua.
   suolo(x,z,fine=true){
     let h=this.base(x,z); this.vicino(x,z); this.fango=0; this.corre=null; this.acqua=-1e9; this.inCampo=0; const ripido=this.pend=this.griglia2(this.P,x,z);
-    let fuori=this.vc<0?1:liscio(0,7,this.vd-this.vw-.2); const acc=this.fd<8?liscio(1,6,this.fd-this.fw):1; const c=this.campo,cu=x-c.x,cv=z-c.z,cd=Math.max(Math.abs(cu)-c.a,Math.abs(cv)-c.b); const nc=cd<16?liscio(0,16,cd):1; const zo=this.zona,zu=x-zo.x,zv=z-zo.z,zd=Math.max(Math.abs(zu)-zo.a,Math.abs(zv)-zo.b),nz=zd<12?liscio(0,12,zd):1; this.inZona=1-nz; this.rocca=0; const b0=h;
+    let fuori=this.vc<0?1:liscio(0,7,this.vd-this.vw-.2); const acc=this.fd<8?liscio(1,6,this.fd-this.fw):1; const c=this.campo,cu=x-c.x,cv=z-c.z,cd=Math.max(Math.abs(cu)-c.a,Math.abs(cv)-c.b); const nc=cd<16?liscio(0,16,cd):1; const zo=this.zona,zu=x-zo.x,zv=z-zo.z,zd=Math.max(Math.abs(zu)-zo.a,zv-zo.b,-zv-zo.n),nz=zd<12?liscio(0,12,zd):1; this.inZona=1-nz; this.rocca=0; const b0=h;
     const am=fuori*acc*nc*(.25+.75*nz); if(am>0){ h+=am*((this.rum(x/23,z/23)-.5)*2.2+(this.rum(x/8.3+40,z/8.3)-.5)*.75); if(fine) h+=am*((this.rum(x/2.9,z/2.9+9)-.5)*(.2+.28*liscio(.5,1,ripido))+(this.rum(x/1.3,z/1.3)-.5)*.05);
       const rk=am*liscio(.62,1.05,ripido); if(rk>0){ const c1=1-Math.abs(2*this.rum(x/13+5,z/13+31)-1),c2=1-Math.abs(2*this.rum(x/5.1+17,z/5.1)-1); h+=rk*((c1*c1-.33)*2.6+(c2-.5)*.9); if(fine) h+=rk*(.5-Math.abs(2*this.rum(x/1.7+3,z/1.7)-1))*.3; } } // balze e spaccature nella roccia
     if(acc<1) h=lerp(this.fh,h,Math.max(acc,this.vc>=0?1-fuori:0)); if(fuori<1) h=lerp(this.vh,h,fuori);
@@ -82,7 +85,17 @@ class Terreno{
     return lerp(y,h,nc); }
   // Zona crawler: cinque passaggi di roccia sul versante com'è, lungo x. Lascia in this.rocca quanta roccia affiora.
   formaZona(h,u,v,fine){ const S=(a,b,q,m)=>liscio(a-m,a,q)*(1-liscio(b,b+m,q)),n=this.rum(u/2.6+3,v/2.6)-.5,n2=this.rum(u/1.1,v/1.1+9)-.5,bo=(this.rum(u/8+v/70,v>0?4:11)-.5)*3.4; let y=0,r=0;
-    if(v<-24){ // 1 dossi incrociati: una ruota su e quella accanto giù, sempre più alti
+    if(v<-121){ // 10 cava: si scende in una buca di roccia piena di pietre e si risale
+      const k=1-liscio(5.2,8.6,Math.abs(v+133)+n+bo*.6),q=clamp((21.5-Math.abs(u+n*.8))*.6,0,4.3); if(k>0){ y=k*(-q+(q>4?n*.5+n2*.2+1.35*Math.max(0,this.rum(u/1.5+80,v/1.5+60)-.6):n*.22+n2*.12)); r=k*S(-22,22,u,1.5); } }
+    else if(v<-100){ // 9 scalinata: cinque gradini sempre più alti, poi il piano inclinato
+      const k=1-liscio(4.2,5.8,Math.abs(v+110)+n*1.2+bo*.6); if(k>0&&u>-46&&u<46){ const q=u+n*1.2-v*.06-6.6; for(const [a,g] of SCALINI) y+=g*liscio(a,a+.18,q); y*=1-clamp((u-25)/12,0,1); y=k*(y+(fine?n2*.1+n*.12:0)); r=k*S(-33,36,u,2); } }
+    else if(v<-80){ // 8 cresta: una schiena stretta che serpeggia, col piano che pende ora di qua ora di là
+      const t=v+90-2.2*Math.sin(u/10),d=Math.abs(t),k=S(-27,27,u,10); if(k>0){ y=k*(2.5*(1-liscio(1.55,4.6,d))+(d<2.6?t*.17*Math.sin(u/6.5):0)+n*.22+n2*.1); r=liscio(0,.2,k)*(1-liscio(4.4,5.6,d+n)); } }
+    else if(v<-61){ // 7 trincea a V: le ruote salgono sulle due pareti
+      const t=v+70-2*Math.sin(u/9),d=Math.abs(t),k=S(-29,29,u,12); if(k>0){ y=k*(-1.55*Math.max(0,1-d/2.5)+.45*Math.exp(-(((d-3.3)/1.1)**2))+n*.25+n2*.1); r=liscio(0,.25,k)*(1-liscio(4,5.2,d+n)); } }
+    else if(v<-41){ // 6 lastre: piani di roccia che pendono una volta a destra e una a sinistra, con un gradino fra l'uno e l'altro
+      const t=v+51,k=S(-40,40,u,3)*(1-liscio(3.7,5.3,Math.abs(t)+bo*.6)); if(k>0){ const e=(u+43)/7.2,i=Math.floor(e),f=e-i,s=i&1?1:-1; y=k*(lerp(s*.2*t+.62*f,-s*.2*t,liscio(.95,1,f))+.3+n*.12+n2*.08); r=k; } }
+    else if(v<-24){ // 1 dossi incrociati: una ruota su e quella accanto giù, sempre più alti
       const t=v+32,k=S(-41,41,u,3)*(1-liscio(2.7,4.4,Math.abs(t)+bo*.6)); if(k>0){ const f=u*Math.PI/2.95,al=lerp(.42,.8,liscio(-34,34,u)); y=k*(al*Math.max(0,Math.sin(f+(t>0?Math.PI:0)))**1.6*S(.75,9,Math.abs(t),.75)+n*.08); r=k; } }
     else if(v<-8){ const k=S(-42,42,u+bo,4)*(1-liscio(4,6.2,Math.abs(v+16)+n+bo*.7)); y=k*(n*.45+n2*.16+1.5*Math.max(0,this.rum(u/1.6+50,v/1.6+20)-.62)); r=k*.8; } // 2 sassaia: i massi li mette sasso()
     else if(v<8){ // 3 gradoni: quattro salti di roccia, poi il lastrone per scendere
