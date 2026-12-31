@@ -71,10 +71,12 @@ class Terreno{
     if(fine&&this.fango>0) h-=this.fango*.1*(this.rum(x/3,z/3)+.4);
     if(this.fd<8&&this.vc!==0&&(this.vc!==1||fuori>.5)){ const k=1-liscio(this.fw*.5,this.fw*.5+1.7,this.fd); if(k>0){ const p=this.vc===2?.42+.23*fuori:.65; h=lerp(h,Math.min(h,this.fh-p),k); } if(this.fd<this.fw+1.3){ this.acqua=Math.min(this.fh-.27,h+.45)+(this.grezzo?0:.2*this.bagna); this.corre=this.fs; } }
     for(const l of this.laghi){ const dx=x-l.x,dz=z-l.z; if(Math.abs(dx)>l.r+14||Math.abs(dz)>l.r+14)continue; const d=Math.hypot(dx,dz)/l.r; if(d*l.r<l.r+14){ const k=1-liscio(1,1+12/l.r,d); h=lerp(h,l.h+.12-(d<1?1.7*(1-d*d):0),k*nc); if(d<1.06) this.acqua=l.h; if(d<1+5/l.r) this.fango=Math.max(this.fango,.55*(1-liscio(1,1+5/l.r,d))); } }
-    this.usura=this.melma=this.solco=this.sciolta=0; if(this.sol&&!this.grezzo&&this.sol.leggi(x,z)){ h+=this.sol.d; this.usura=this.sol.u; this.melma=Math.max(this.sol.m,this.sol.u*this.bagna*.7); this.solco=this.sol.d; this.sciolta=this.sol.l; const a=pozza(this.sol.d,Math.max(this.melma,this.bagna*.78)); if(a>.004) this.acqua=Math.max(this.acqua,h+a); } // solchi lasciati passando
+    this.usura=this.melma=this.solco=this.sciolta=0; if(this.sol&&!this.grezzo&&this.sol.leggi(x,z)){ h+=this.sol.d; this.usura=this.sol.u; this.melma=Math.max(this.sol.m,this.sol.u*this.bagna*.7); this.solco=this.sol.d; this.sciolta=this.sol.l; const a=pozza(this.sol.d,Math.max(this.melma,this.bagna*.78))*this.sol.piano; if(a>.004) this.acqua=Math.max(this.acqua,h+a); } // solchi lasciati passando
     return h; }
   // Quanto la terra nuda di questo punto tende a farsi fango
-  umido(x,z){ return 1-(1-this.umidoBase(x,z))*(1-.85*this.bagna); }
+  umido(x,z){ return 1-(1-this.umidoBase(x,z))*(1-.85*this.bagnaQui(x,z)); }
+  // Quanto è bagnato qui: dopo la pioggia il pendio al sole asciuga per primo, i fondi piani e il bosco per ultimi. La stessa formula è nel disegno
+  bagnaQui(x,z){ const b=this.bagna; if(!(b>0&&b<1)) return b||0; const N=this.n,H=this.H,i=clamp(Math.round((x+this.w/2)/this.s),1,N-2),j=clamp(Math.round((z+this.w/2)/this.s),1,N-2),k=j*N+i,q=2*this.s,gx=(H[k+1]-H[k-1])/q,gz=(H[k+N]-H[k-N])/q,l=1/Math.hypot(gx,1,gz); return Math.pow(b,lerp(.6,1.8,clamp(.25+Math.hypot(gx,gz)*.7+(gx*.62-gz*.55)*l*1.1-.5*this.classe(x,z,1),0,1))); }
   // Che terra c'è sotto l'erba: 0 sabbia e ghiaietto, 1 argilla. Zone larghe un centinaio di metri
   argilla(x,z){ return liscio(.4,.6,this.rum(x/170+40,z/170)*.78+this.rum(x/37,z/37+20)*.22); }
   // Un albero giovane spinto oltre quello che le radici reggono va giù nel verso della spinta. Il tronco resta a terra e le ruote lo sentono.

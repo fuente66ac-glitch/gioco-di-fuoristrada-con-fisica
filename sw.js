@@ -1,17 +1,17 @@
 // Tiene il gioco sul telefono e lo aggiorna. File creato da strumenti/prepara.js: non modificarlo a mano.
 'use strict';
-const VERSIONE='270ad6dc60', FILE={
+const VERSIONE='367d152b05', FILE={
  "index.html": "2fbba6a9711f0755",
  "app.js": "410b9d2422af75fd",
  "three.min.js": "170c6789f43217c9",
  "manifest.webmanifest": "23f70f2dc999d404",
- "terreno.js": "0d501781c8cb1e3b",
- "solchi.js": "839800a039413980",
- "fisica.js": "f65fc3babd6d9588",
+ "terreno.js": "00d3de3e395d2e6b",
+ "solchi.js": "86815251725ed66d",
+ "fisica.js": "9abce43a7727ee8b",
  "verricello.js": "7e3623c7b7c7ffc8",
  "cantiere.js": "70392d607ddb6b7b",
- "mondo.js": "3f64177c8d18e3fb",
- "stile.js": "f03353f8036b2931",
+ "mondo.js": "6e9e4e4c0729bdcc",
+ "stile.js": "610a4ca3efff2a8d",
  "vitara.js": "fcd46bac2bf70039",
  "pickup.js": "131a6368ac7c0dbd",
  "camion.js": "9fd1f53e782adccf",
