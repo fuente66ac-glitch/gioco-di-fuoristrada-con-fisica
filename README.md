@@ -11,7 +11,7 @@ Quando esce una versione nuova, nel menu del gioco compare «Aggiorna il gioco»
 
 ## Com'è fatto
 
-- `fisica.js` fisica dei mezzi, `terreno.js` e `solchi.js` terreno e solchi, `mondo.js` disegno del paesaggio in stile realistico, `stile.js` lo stesso paesaggio in stile disegnato, `vitara.js`, `pickup.js`, `camion.js`, `toyota.js`, `panda.js`, `carrello.js` modelli dei mezzi, `gioco.js` comandi e schermate.
+- `fisica.js` fisica dei mezzi, `terreno.js` e `solchi.js` terreno e solchi, `mondo.js` base del paesaggio, `stile.js` il suo aspetto disegnato, `vitara.js`, `pickup.js`, `camion.js`, `toyota.js`, `panda.js`, `carrello.js` modelli dei mezzi, `gioco.js` comandi e schermate.
 - `app.js` e `sw.js`: installazione, uso senza internet, aggiornamenti.
 - `pagina-claude/index.html`: la pagina originale, usata dal gioco su Claude con gli stessi file. `index.html` nasce da questa: non va modificato a mano.
 - `prove/`: controlli della fisica e dell'app.
