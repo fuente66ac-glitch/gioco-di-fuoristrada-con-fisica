@@ -29,6 +29,7 @@ Quando esce una versione nuova, nel menu del gioco compare «Aggiorna il gioco»
 - `V=toyota node prove/scavi.js`: terra di riporto che si compatta, ciglio dello scavo che cede sotto il peso, gomma che si piega in curva.
 - `node prove/buca.js`: l'escavatore cade in uno scavo e tocca le pareti.
 - `node prove/verricello.js`: un mezzo ne raddrizza un altro, dal punto giusto e da quello sbagliato.
+- `V=vitara node prove/guida.js`: discese a freno motore, cambi in salita, frenate, buche.
 - `node prove/carriera.js`: lavori, paghe, modifiche, usura e conti della carriera.
 - `node prove/carrello.js`: carrello vuoto e carico dietro ai mezzi che trainano, carico dalle rampe, urti.
 - `V=toyota node prove/suolo.js`: come cedono sabbia, argilla, prato e fango.
