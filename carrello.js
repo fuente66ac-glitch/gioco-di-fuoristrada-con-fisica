@@ -2,7 +2,7 @@
 // Riferimento: x avanti, y su, z destra, zero a terra fra i due assi. Da fermo o sganciato è un pianale fisso su cui si sale; si muove solo dietro al mezzo che guidi.
 'use strict';
 {
-const CAR={ m:760, I:[620,2900,2500], cm:[.32,.52], R:.33, hub:.33, assi:[.42,-.42], c:1.96, k:76000, sm:4300, timone:[4.4,.55], alto:.78, davanti:2.8, dietro:-2.2, rampa:2.3, largo:1.2, orma:.11,
+const CAR={ m:760, I:[620,2900,2500], cm:[.32,.52], R:.33, hub:.33, assi:[.42,-.42], c:1.96, k:76000, sm:4300, timone:[4.4,.55], alto:.78, davanti:2.8, dietro:-2.2, rampa:2.3, largo:1.2, orma:.11, argano:[2.58,1.13],
   punti:[[4.1,.38,0],[2.8,.56,-1.15],[2.8,.56,1.15],[-2.2,.52,-1.15],[-2.2,.52,1.15],[.9,.45,0],[-.9,.45,0],[2.8,1.05,-1.15],[2.8,1.05,1.15],[-2.2,.84,-1.2],[-2.2,.84,1.2]] };
 const pq=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]], dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2], cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]], norma=a=>{ const l=Math.hypot(...a)||1; return [a[0]/l,a[1]/l,a[2]/l]; };
 const G=9.81;
@@ -57,7 +57,7 @@ class Carrello{
   testo(){ return {x:this.x,y:this.y,z:this.z,q:this.q,t:this.traino,k:this.carico}; }
 }
 // ---- il modello
-function creaCarrello(env,tinta='#e2a11b'){ const {G,S,sporco,V3,std,fango,agg,cubo,estr}=officina(env,.42,.9); const mT=fango(std(tinta,.5,.2)),mP=fango(std('#8f959a',.6,.4)),mN=fango(std('#17181a',.9,.05)),mM=std('#b9bdc1',.35,.8),mR=std('#8e0f12',.35,.1,{emissive:'#ff1408',emissiveIntensity:.15}),mA=std('#e2721a',.35,.1),L=CAR.largo,A=CAR.alto,D=CAR.davanti,B=CAR.dietro,C=(D+B)/2,U=D-B;
+function creaCarrello(env,tinta='#e2a11b',argano=false){ const {G,S,sporco,V3,std,fango,agg,cubo,estr}=officina(env,.42,.9); const mT=fango(std(tinta,.5,.2)),mP=fango(std('#8f959a',.6,.4)),mN=fango(std('#17181a',.9,.05)),mM=std('#b9bdc1',.35,.8),mR=std('#8e0f12',.35,.1,{emissive:'#ff1408',emissiveIntensity:.15}),mA=std('#e2721a',.35,.1),L=CAR.largo,A=CAR.alto,D=CAR.davanti,B=CAR.dietro,C=(D+B)/2,U=D-B;
   // pianale di doghe, longheroni, traverse, sponda davanti
   for(let i=0;i<5;i++) cubo(U-.02,.035,.44,mP,C,A-.02,-.92+i*.46); for(const s of [-1,1]){ cubo(U,.13,.07,mT,C,A-.09,s*(L-.03)); cubo(U,.05,.05,mT,C,A+.045,s*(L-.01)); cubo(U-.1,.1,.07,mN,C,A-.1,s*.5); } for(let i=0;i<6;i++) cubo(.06,.08,2.3,mN,B+.15+i*.94,A-.1,0); cubo(.08,.3,2.36,mT,D-.04,A+.14,0); for(const z of [-.75,0,.75]) cubo(.09,.3,.06,mN,D-.03,A+.14,z);
   // timone a V, occhione, ruotino, cassetta
@@ -68,6 +68,8 @@ function creaCarrello(env,tinta='#e2a11b'){ const {G,S,sporco,V3,std,fango,agg,c
   const gG=new THREE.LatheGeometry([[.19,-.08],[.22,-.1],[.3,-.1],[.325,-.07],[.33,0],[.325,.07],[.3,.1],[.22,.1],[.19,.08]].map(p=>new THREE.Vector2(...p)),30); gG.rotateX(Math.PI/2); const gC=new THREE.CylinderGeometry(.2,.2,.09,20); gC.rotateX(Math.PI/2); const ruote=[0,1,2,3].map(i=>{ const w=new THREE.Group(),l=i&1?1:-1; agg(gG,mN,0,0,0,w); agg(gC,mM,0,0,l*.02,w); for(let k=0;k<5;k++){ const a=k/5*6.283; cubo(.05,.05,.03,mN,Math.cos(a)*.12,Math.sin(a)*.12,l*.065,w); } w.position.set(CAR.assi[i>>1],CAR.hub,l*CAR.c/2); S.add(w); return w; });
   // rampe con pioli
   const rampe=[-1,1].map(s=>{ const p=new THREE.Group(); p.position.set(B,A-.01,s*.78); S.add(p); for(const z of [-.38,.38]) cubo(CAR.rampa,.07,.06,mT,-CAR.rampa/2,-.035,z,p); for(let i=0;i<10;i++) cubo(.09,.03,.76,mP,-.12-i*.225,-.015,0,p); return p; });
+  // verricello elettrico su una colonnina davanti, col rullo guidacavo
+  if(argano){ const [ax,ay]=CAR.argano; for(const s of [-1,1]){ cubo(.09,.36,.05,mT,ax+.12,A+.16,s*.24); cubo(.16,.17,.03,mN,ax+.1,ay,s*.17); } cubo(.16,.05,.56,mT,ax+.12,ay-.11,0); const t=new THREE.CylinderGeometry(.055,.055,.32,18); t.rotateX(Math.PI/2); agg(t,mM,ax+.1,ay,0); const f=new THREE.CylinderGeometry(.075,.075,.2,18); f.rotateX(Math.PI/2); agg(f,mN,ax+.1,ay,.29); agg(f.clone(),mN,ax+.1,ay,-.27); cubo(.03,.09,.3,mP,ax,ay,0); cubo(.24,.2,.3,mN,ax+.42,A+.02,.0); }
   // cinghie: si vedono solo col carico
   const cinghie=new THREE.Group(); S.add(cinghie); const mC=std('#e8541a',.7,0); for(const x of [B+.35,D-.4]) for(const s of [-1,1]){ const o=cubo(.045,.5,.012,mC,x,A+.2,s*1.02,cinghie); o.rotation.x=s*.5; }
   return {G,S,sporco,ruote,stop:v=>mR.emissiveIntensity=v?2.4:.15,posa(c,giu){ const p=c.punto(0,0,0); G.position.set(...p); G.quaternion.set(...c.q); ruote.forEach((w,i)=>{ w.position.y=CAR.hub+clamp(c.r[i].c,-.05,.13); w.rotation.z=-c.r[i].giro; }); ruotino.visible=c.fermo&&!c.traino; cinghie.visible=!!c.carico; rampe.forEach((r,i)=>{ let a=-1.42; if(giu){ const s=CAR.dietro,t=(i?1:-1)*.78,y=c.pia[1]+c.f[1]*s+c.d[1]*t; a=Math.asin(clamp((y-c.fondi[i])/CAR.rampa,-.6,.9))-Math.asin(clamp(-c.f[1],-1,1)); } r.rotation.z+=(a-r.rotation.z)*.12; }); }};

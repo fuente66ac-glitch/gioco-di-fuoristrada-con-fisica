@@ -29,6 +29,9 @@ const totale=(c,W)=>c.dentro+dist(W,mondo(c.o,c.pieghe.at(-1)||c.p));
 function segui(c,S,gira,DT){ geometria(c,S); const l=dist(argano(S),[c.x,c.y,c.z]); c.lib=l; c.gira=gira; const s=c.F/c.max; if(gira>0&&l>1.3) c.L-=DT*.5*Math.max(0,1-s)**.7; else if(gira<0) c.L=Math.min(LUNGO+8,c.L+DT*.6); c.L=Math.max(.8,c.L); c.k=EA/(c.L+6); c.cd=.5*Math.sqrt(c.k*Math.min(Fisica.VIT.m,c.o?Fisica.AUTO[c.nome].m:1e5)*.5); c.media=0; }
 // dentro i sottopassi: forza sul mezzo che tira (b: gancio rispetto al baricentro, v: sua velocità)
 function sotto(c,S,b,v,dt){ const r=[c.x-S.x-b[0],c.y-S.y-b[1],c.z-S.z-b[2]],l=Math.hypot(...r)||1,n=[r[0]/l,r[1]/l,r[2]/l],e=l+c.dentro-c.L; let F=0; if(e>0){ F=Math.max(0,c.k*e+c.cd*((c.vx-v[0])*n[0]+(c.vy-v[1])*n[1]+(c.vz-v[2])*n[2])); const M=c.max*1.6; if(F>M){ F=M; c.L+=Math.max(0,e-M/c.k); /* oltre il limite il freno dell'argano slitta */ } } c.x+=c.vx*dt; c.y+=c.vy*dt; c.z+=c.vz*dt; c.F+=(F-c.F)*Math.min(1,dt*30); const q=[n[0]*F,n[1]*F,n[2]*F]; if(c.o&&F) Fisica.spingi(c.o,[c.x,c.y,c.z],q,dt); return q; }
-const Verricello={LUNGO,attacchi,sagoma,giro,mondo,locale,argano,attacca,segui,sotto};
+// Il verricello avvitato sul carrello: tira un mezzo che nessuno guida. W è l'argano, fermo col carrello
+function tira(c,W,gira,DT){ const o=c.o,E=mondo(o,c.p),r=[E[0]-o.x,E[1]-o.y,E[2]-o.z],v=[o.vx+o.wy*r[2]-o.wz*r[1],o.vy+o.wz*r[0]-o.wx*r[2],o.vz+o.wx*r[1]-o.wy*r[0]],n=[W[0]-E[0],W[1]-E[1],W[2]-E[2]],l=Math.hypot(...n)||1; [c.x,c.y,c.z]=E; c.lib=l; c.gira=gira; for(let i=0;i<3;i++) n[i]/=l; if(gira>0&&l>.3) c.L-=DT*.3*Math.max(0,1-c.F/c.max)**.7; else if(gira<0) c.L=Math.min(LUNGO,c.L+DT*.4); c.L=Math.max(.2,Math.min(c.L,gira<0?1e9:l+.5));
+  const m=Fisica.AUTO[c.nome].m,k=EA/(c.L+6)*.6,e=l-c.L; let F=0; if(e>0){ F=Math.max(0,k*e-.7*Math.sqrt(k*m)*dot(v,n)); if(F>c.max*1.6){ F=c.max*1.6; c.L+=Math.max(0,e-F/k); } } c.F+=(F-c.F)*.25; if(F) Fisica.spingi(o,E,[-n[0]*F,-n[1]*F,-n[2]*F],DT); }
+const Verricello={LUNGO,tira,attacchi,sagoma,giro,mondo,locale,argano,attacca,segui,sotto};
 if(typeof module!=='undefined') module.exports=Verricello; else self.Verricello=Verricello;
 }
