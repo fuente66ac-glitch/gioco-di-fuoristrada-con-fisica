@@ -24,6 +24,7 @@ Quando esce una versione nuova, nel menu del gioco compare «Aggiorna il gioco»
 
 - `node prove/fisica-vitara.js`, `fisica-crawler.js`, `fisica-camion.js`: confronto con valori teorici e reali.
 - `V=camion node prove/campo.js`: gli ostacoli del campo prova (`V` può essere `vitara`, `crawler`, `camion`).
+- `V=crawler node prove/zona.js`: i cinque passaggi della zona crawler nei due versi.
 - `V=camion B=1 node prove/fango.js`: sei passaggi nel fango (`B`: 0 gomme gonfie, 1 sgonfie).
 - `node prove/app.js`: installazione, uso senza internet, aggiornamento (serve Playwright).
 

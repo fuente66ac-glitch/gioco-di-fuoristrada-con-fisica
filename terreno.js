@@ -8,6 +8,9 @@ const FONDI=[
   {nome:'Fango',mu:.36,rr:.1,molle:1,polvere:0},{nome:'Asfalto',mu:.95,rr:.013,molle:0,polvere:0}];
 const LARGH=[3.7,2.5,1.75,0,0]; // semilarghezza per classe: statale, asfaltata, sterrata
 // Nel solco infangato si raccoglie l'acqua: profondità della pozza
+// Gradoni della zona crawler: posizione e altezza di ogni salto
+const GRADONI=[[-28,.45],[-17,.62],[-6,.78],[6,.9]];
+const PASSAGGI=[['Dossi incrociati',-32,41,'facile'],['Sassaia',-16,43,'medio'],['Gradoni',0,33,'medio'],['Canyon',16,40,'difficile'],['Parete',32,20,'difficile']]; // nome, z dal centro della zona, mezza lunghezza, difficoltà
 const pozza=(d,m)=>clamp((-d-.05)*.55,0,.09)*liscio(.35,.75,m);
 class Terreno{
   constructor(Z){
@@ -18,11 +21,14 @@ class Terreno{
     let r=12345; const caso=()=>((r=Math.imul(r^r>>>15,2246822519)+0x9e3779b9|0)>>>0)/4294967296; this.R=new Float32Array(65536); for(let i=0;i<65536;i++)this.R[i]=caso();
     this.campo={x:1080,z:-320,a:44,b:33}; this.campo.h=this.base(1080,-320)+.3;
     this.vie=Z.strade.filter(s=>s[0]<4).map(s=>({c:s[0],n:s[1],p:s[2]})); this.collegaCampo();
+    this.zona={x:1226,z:-318,a:56,b:41}; this.collegaZona();
     this.seg=[]; for(const v of this.vie) for(let i=0;i+5<v.p.length;i+=3) this.seg.push([...v.p.slice(i,i+6).map(k=>k/10),v.c,LARGH[v.c]]);
     this.nS=this.seg.length; for(const [w,p] of Z.fiumi) for(let i=0;i+5<p.length;i+=3) this.seg.push([...p.slice(i,i+6).map(k=>k/10),9,w]);
     this.griglia(); this.cs=new Map(); this.co=new Map(); this.mossi=[]; this.tocca=null; this.muri(); this.rh=0;
   }
   collegaCampo(){ const c=this.campo; let m=1e9,q; for(const v of this.vie) if(v.c===2) for(let i=0;i<v.p.length;i+=3){ const x=v.p[i]/10,z=v.p[i+1]/10,d=Math.hypot(x-c.x+c.a,z-c.z); if(d<m){ m=d; q=[x,z,v.p[i+2]/10]; } } const e=[c.x-c.a+4,c.z,c.h],n=Math.ceil(m/8),p=[]; for(let i=0;i<=n;i++) for(let k=0;k<3;k++) p.push(Math.round(lerp(q[k],e[k],i/n)*10)); this.vie.push({c:2,n:-1,p}); }
+  // Sterrata dal lato est del campo prova all'inizio della zona crawler
+  collegaZona(){ const c=this.campo,z=this.zona,a=[c.x+c.a-2,c.z,c.h],e=[z.x-z.a+7,z.z,this.base(z.x-z.a+7,z.z)],n=6,p=[]; for(let i=0;i<=n;i++) for(let k=0;k<3;k++) p.push(Math.round(lerp(a[k],e[k],i/n)*10)); this.vie.push({c:2,n:-1,p}); }
   griglia(){ const C=this.C=32,G=this.G=this.w/C,L=Array.from({length:G*G},()=>[]); this.seg.forEach((s,k)=>{ const m=s[6]===9?8:s[7]+9,c=v=>clamp(Math.floor((v+this.w/2)/C),0,G-1); for(let j=c(Math.min(s[1],s[4])-m);j<=c(Math.max(s[1],s[4])+m);j++)for(let i=c(Math.min(s[0],s[3])-m);i<=c(Math.max(s[0],s[3])+m);i++)L[j*G+i].push(k); }); this.celle=L; this.laghi=this.Z.laghi.map(([x,z,r,h,n])=>({x,z,r,h:h-.35,n})); }
   base(x,z){ // B-spline cubica sulle quote: superficie liscia anche nella pendenza
     const N=this.n,H=this.H; let a=clamp((x+this.w/2)/this.s,1,N-2.001),b=clamp((z+this.w/2)/this.s,1,N-2.001); const i=a|0,j=b|0; a-=i; b-=j;
@@ -41,13 +47,14 @@ class Terreno{
   // Quota del suolo. fine=false tralascia le asperità piccole (serve al disegno in lontananza). Lascia in this.* strada, torrente, fango e acqua.
   suolo(x,z,fine=true){
     let h=this.base(x,z); this.vicino(x,z); this.fango=0; this.corre=null; this.acqua=-1e9; this.inCampo=0; const ripido=this.pend=this.griglia2(this.P,x,z);
-    let fuori=this.vc<0?1:liscio(0,7,this.vd-this.vw-.2); const acc=this.fd<8?liscio(1,6,this.fd-this.fw):1; const c=this.campo,cu=x-c.x,cv=z-c.z,cd=Math.max(Math.abs(cu)-c.a,Math.abs(cv)-c.b); const nc=cd<16?liscio(0,16,cd):1;
-    const am=fuori*acc*nc; if(am>0){ h+=am*((this.rum(x/23,z/23)-.5)*2.2+(this.rum(x/8.3+40,z/8.3)-.5)*.75); if(fine) h+=am*((this.rum(x/2.9,z/2.9+9)-.5)*(.2+.28*liscio(.5,1,ripido))+(this.rum(x/1.3,z/1.3)-.5)*.05);
+    let fuori=this.vc<0?1:liscio(0,7,this.vd-this.vw-.2); const acc=this.fd<8?liscio(1,6,this.fd-this.fw):1; const c=this.campo,cu=x-c.x,cv=z-c.z,cd=Math.max(Math.abs(cu)-c.a,Math.abs(cv)-c.b); const nc=cd<16?liscio(0,16,cd):1; const zo=this.zona,zu=x-zo.x,zv=z-zo.z,zd=Math.max(Math.abs(zu)-zo.a,Math.abs(zv)-zo.b),nz=zd<12?liscio(0,12,zd):1; this.inZona=1-nz; this.rocca=0; const b0=h;
+    const am=fuori*acc*nc*(.25+.75*nz); if(am>0){ h+=am*((this.rum(x/23,z/23)-.5)*2.2+(this.rum(x/8.3+40,z/8.3)-.5)*.75); if(fine) h+=am*((this.rum(x/2.9,z/2.9+9)-.5)*(.2+.28*liscio(.5,1,ripido))+(this.rum(x/1.3,z/1.3)-.5)*.05);
       const rk=am*liscio(.62,1.05,ripido); if(rk>0){ const c1=1-Math.abs(2*this.rum(x/13+5,z/13+31)-1),c2=1-Math.abs(2*this.rum(x/5.1+17,z/5.1)-1); h+=rk*((c1*c1-.33)*2.6+(c2-.5)*.9); if(fine) h+=rk*(.5-Math.abs(2*this.rum(x/1.7+3,z/1.7)-1))*.3; } } // balze e spaccature nella roccia
     if(acc<1) h=lerp(this.fh,h,Math.max(acc,this.vc>=0?1-fuori:0)); if(fuori<1) h=lerp(this.vh,h,fuori);
     if(nc<1) h=this.formaCampo(h,cu,cv,nc,fine);
+    if(nz<1) h=lerp(this.formaZona(fuori<1?b0:h,zu,zv,fine),h,nz);
     // fango: conche, sterrate in piano, rive
-    if(this.vc!==0&&this.vc!==1&&ripido<.42&&nc===1){ const n=this.rum(x/31+7,z/31+3)*.65+this.rum(x/9,z/9+70)*.35,rive=this.fd<8?1-liscio(1,6,this.fd-this.fw):0; this.fango=liscio(.73,.82,n+rive*.18)*(1-liscio(.25,.42,ripido)); }
+    if(this.vc!==0&&this.vc!==1&&ripido<.42&&nc===1&&nz===1){ const n=this.rum(x/31+7,z/31+3)*.65+this.rum(x/9,z/9+70)*.35,rive=this.fd<8?1-liscio(1,6,this.fd-this.fw):0; this.fango=liscio(.73,.82,n+rive*.18)*(1-liscio(.25,.42,ripido)); }
     if(this.vc===2&&fuori<1&&nc===1){ // solchi delle ruote, gobba al centro, buche: variano lungo la strada
       const d=this.vd,rov=this.rum(x/47,z/47+20),e=Math.exp(-(((d-.72)/.24)**2)); h-=e*(.02+.055*rov*rov+this.fango*.06)*(1-fuori); if(fine) h+=(1-fuori)*((this.rum(x/2.3+5,z/2.3)-.5)*(.035+.07*rov*rov)+(this.rum(x/.9,z/.9)-.5)*.022); this.rov=rov; }
     if(fine&&this.fango>0) h-=this.fango*.1*(this.rum(x/3,z/3)+.4);
@@ -66,18 +73,30 @@ class Terreno{
     const gu=S(-14,2,u,4)*S(9.6,14.4,v,1.5); if(gu>0){ y-=.72*gu; if(gu>.02) this.acqua=c.h-.17; }
     if(v>19&&v<30){ const k=S(-14,14,u,9); y+=k*clamp(v-20,0,6)*.5*(1-liscio(26.5,29.5,v)); }
     return lerp(y,h,nc); }
+  // Zona crawler: cinque passaggi di roccia sul versante com'è, lungo x. Lascia in this.rocca quanta roccia affiora.
+  formaZona(h,u,v,fine){ const S=(a,b,q,m)=>liscio(a-m,a,q)*(1-liscio(b,b+m,q)),n=this.rum(u/2.6+3,v/2.6)-.5,n2=this.rum(u/1.1,v/1.1+9)-.5,bo=(this.rum(u/8+v/70,v>0?4:11)-.5)*3.4; let y=0,r=0;
+    if(v<-24){ // 1 dossi incrociati: una ruota su e quella accanto giù, sempre più alti
+      const t=v+32,k=S(-41,41,u,3)*(1-liscio(2.7,4.4,Math.abs(t)+bo*.6)); if(k>0){ const f=u*Math.PI/2.95,al=lerp(.42,.8,liscio(-34,34,u)); y=k*(al*Math.max(0,Math.sin(f+(t>0?Math.PI:0)))**1.6*S(.75,9,Math.abs(t),.75)+n*.08); r=k; } }
+    else if(v<-8){ const k=S(-42,42,u+bo,4)*(1-liscio(4,6.2,Math.abs(v+16)+n+bo*.7)); y=k*(n*.45+n2*.16+1.5*Math.max(0,this.rum(u/1.6+50,v/1.6+20)-.62)); r=k*.8; } // 2 sassaia: i massi li mette sasso()
+    else if(v<8){ // 3 gradoni: quattro salti di roccia, poi il lastrone per scendere
+      const k=1-liscio(4.2,5.8,Math.abs(v)+n*1.2+bo*.6); if(k>0&&u>-44&&u<44){ const q=u+n*1.1+v*.09; for(const [a,g] of GRADONI) y+=g*liscio(a,a+.16,q); y+=liscio(-28,16,q)*.4; y*=1-clamp((u-20)/8.5,0,1); y=k*(y+(fine?n2*.1:0)); r=k*S(-31,30,u,2); } }
+    else if(v<24.5){ // 4 canyon: gola stretta che serpeggia, col fondo storto e un salto a metà
+      const t=v-16-1.5*Math.sin(u/7.5),d=Math.abs(t),k=S(-28,28,u,13); if(k>0){ const m=1-liscio(6.6,8.4,Math.abs(v-16)); y=m*k*(-2.5*(1-liscio(1.35,3.9,d+n*.5))+.55*Math.exp(-(((d-4.7)/1.1)**2))+(d<3?t*.2*Math.sin(u/5.5):0)+.75*liscio(-.1,.08,u+n*.8)*(1-liscio(8,15,u))*(1-liscio(1.6,3,d))+n*.4+n2*.12); r=m*liscio(0,.25,k); } }
+    else { // 5 parete: lastrone a 39 gradi, crinale, discesa a 28
+      const k=1-liscio(4.4,6.4,Math.abs(v-32)+n+bo*.6); if(k>0){ const e=u+n*.5,q=e<-6?(e+14.5)*.81:e>4?6.88-(e-4)*.53:6.88; if(q>0){ y=k*(Math.min(q,6.88)*(1-.05*Math.cos(v/2.2))+n*.16+n2*.1); } r=k*S(-15,16.5,u,2); } }
+    this.rocca=r*this.inZona; return h+y; }
   // Pesi dei fondi nel punto dell'ultima chiamata a suolo(): [prato, sterrato, roccia, fango, asfalto]
   pesi(x,z,out=[0,0,0,0,0]){
     const bordo=(this.rum(x*1.3,z*1.3)-.5)*.7,str=this.vc<0?0:1-liscio(-.25,.45,this.vd-this.vw+bordo*(this.vc===2?1:.25)); let as=this.vc>=0&&this.vc<2?str:0,st=this.vc===2?str:0; const pr=st*Math.exp(-((this.vd/.3)**2))*.55*(1-this.rov||0); st-=pr>0?pr:0;
     if(this.vc>=0&&this.vc<2) st=(1-as)*(1-liscio(.4,1.6,this.vd-this.vw+bordo)); const g=this.classe(x,z,3),r4=this.classe(x,z,4),lib=Math.max(0,1-as-st);
-    let ro=lib*clamp(liscio(.72,1.05,this.pend+bordo*.4)+liscio(.35,.75,r4+bordo*.5),0,1),gh=lib*clamp(liscio(.3,.7,g+bordo*.5),0,1)*(1-ro); if(this.fd<8) gh=Math.max(gh,(1-as)*(1-liscio(0,1.2,this.fd-this.fw))); if(this.inCampo>0) gh=Math.max(gh,this.inCampo*liscio(.35,.6,this.rum(x/7,z/7)+.12));
+    let ro=lib*clamp(liscio(.72,1.05,this.pend+bordo*.4)+liscio(.35,.75,r4+bordo*.5),0,1),gh=lib*clamp(liscio(.3,.7,g+bordo*.5),0,1)*(1-ro); if(this.fd<8) gh=Math.max(gh,(1-as)*(1-liscio(0,1.2,this.fd-this.fw))); if(this.inCampo>0) gh=Math.max(gh,this.inCampo*liscio(.35,.6,this.rum(x/7,z/7)+.12)); if(this.inZona>0){ const e=liscio(.3,.7,this.rocca+bordo*.5)*Math.min(1,this.rocca*3); ro=Math.max(ro*(1-this.inZona),e*lib); gh=Math.max(gh,lib*this.inZona*liscio(.3,.6,this.rum(x/9,z/9)+.1))*(1-e); }
     const fa=this.fango*(1-as); this.gh=gh/Math.max(.001,st+gh); st=Math.min(1,st+gh)*(1-fa); ro*=1-fa; out[1]=st; out[2]=ro*(1-gh); out[3]=fa; out[4]=as; out[0]=Math.max(0,1-st-out[2]-fa-as);
     if(this.usura>0){ const e=out[0]*this.usura; out[0]-=e; out[1]+=e; const m=this.melma; out[3]+=(out[0]+out[1])*m; out[0]*=1-m; out[1]*=1-m; } return out; }
   // Fondi visti da lontano: solo pendenza e carta del suolo, senza strade
   pesiLontani(x,z,out){ const p=this.griglia2(this.P,x,z),n=(this.rum(x/37,z/37)-.5)*.5,ro=clamp(liscio(.72,1.05,p+n*.5)+liscio(.35,.75,this.classe(x,z,4)+n*.6),0,1),gh=liscio(.3,.7,this.classe(x,z,3)+n*.6)*(1-ro); this.gh=1; out[1]=gh; out[2]=ro; out[3]=out[4]=0; out[0]=1-gh-ro; return out; }
   // Sassi piccoli che le ruote scavalcano: uno al più per cella di 3 m
   sasso(i,j){ const k=i*8192+j; let s=this.cs.get(k); if(s!==undefined)return s; s=null; const x=(i+.2+.6*this.caso(i,j,1))*3,z=(j+.2+.6*this.caso(i,j,2))*3,c=this.caso(i,j,3); if(Math.abs(x)<this.w/2-20&&Math.abs(z)<this.w/2-20&&c<.62){
-      const g0=this.grezzo; this.grezzo=true; const y=this.suolo(x,z),p=this.pesi(x,z); this.grezzo=g0; const cu=x-this.campo.x,cv=z-this.campo.z,pietre=cu>8&&cu<42&&cv>8.5&&cv<16,pr=pietre?.62:this.inCampo>.3?0:this.vc===2&&this.vd<this.vw+.3?.05+.12*(this.rov||0):p[0]*.05+p[1]*.3+p[2]*.42; if(c<pr&&p[4]<.1&&this.acqua<y+1){ const g=this.caso(i,j,4),str=this.vc===2&&this.vd<this.vw+.3; const r=str?.13+.16*g:pietre?.35+.4*g:.22+.62*g*g,a=r*(str?.34+.2*this.caso(i,j,5):.42+.3*this.caso(i,j,5)); s={x,z,y:y-a*.18,r,a,g:this.caso(i,j,6)*6.28,i,j,vx:0,vz:0,m:5400*r*r*a,fisso:!str&&this.caso(i,j,7)>.62}; } }
+      const g0=this.grezzo; this.grezzo=true; const y=this.suolo(x,z),p=this.pesi(x,z); this.grezzo=g0; const cu=x-this.campo.x,cv=z-this.campo.z,pietre=cu>8&&cu<42&&cv>8.5&&cv<16,zu=x-this.zona.x,zv=z-this.zona.z,massi=this.inZona>.9?(Math.abs(zv+16)<4.6&&Math.abs(zu)<41?1:Math.abs(zv-16-1.5*Math.sin(zu/7.5))<1.9&&Math.abs(zu)<33?2:0):0,pr=massi?(massi===1?.86:.5):this.inZona>.3?(this.rocca>.2?0:.03):pietre?.62:this.inCampo>.3?0:this.vc===2&&this.vd<this.vw+.3?.05+.12*(this.rov||0):p[0]*.05+p[1]*.3+p[2]*.42; if(c<pr&&p[4]<.1&&this.acqua<y+1){ const g=this.caso(i,j,4),str=this.vc===2&&this.vd<this.vw+.3; const r=massi===1?lerp(.5,.8,clamp((zu+40)/80,0,1))+.5*g:massi?.34+.42*g:str?.13+.16*g:pietre?.35+.4*g:.22+.62*g*g,a=r*(str?.34+.2*this.caso(i,j,5):(massi===1?.55:.42)+.3*this.caso(i,j,5)); s={x,z,y:y-a*(massi?.05:.18),r,a,g:this.caso(i,j,6)*6.28,i,j,vx:0,vz:0,m:5400*r*r*a,fisso:massi>0&&r>.6||!str&&this.caso(i,j,7)>.62}; } }
     if(this.cs.size>40000){ for(const [q,v] of this.cs) if(!v||!v.mosso) this.cs.delete(q); } this.cs.set(k,s); return s; }
   // Un sasso spinto da una ruota o dal fondo scocca. Fx,Fz: spinta in newton; Fy: quanto è premuto a terra. Resta fermo finché attrito e terra che lo incastra lo reggono.
   spingi(s,Fx,Fy,Fz,dt){ const F=Math.hypot(Fx,Fz),R=.52*(s.m*9.81+Math.max(0,Fy))+(s.fisso&&!s.mosso?26000:3200)*s.a*s.r; if(F<R&&Math.hypot(s.vx,s.vz)<.05)return; const k=dt/s.m*Math.max(0,1-R/F),l=Math.hypot(s.vx+=Fx*k,s.vz+=Fz*k); if(l>5){ s.vx*=5/l; s.vz*=5/l; } if(!s.va){ s.va=true; this.mossi.push(s); } }
@@ -90,7 +109,7 @@ class Terreno{
   masso(x,z){ let m=-1e9; const i=Math.floor(x/8),j=Math.floor(z/8),fx=x/8-i,fz=z/8-j; for(let a=fz<.18?-1:0;a<=(fz>.82?1:0);a++)for(let b=fx<.18?-1:0;b<=(fx>.82?1:0);b++){ const o=this.oggetto(i+b,j+a); if(o&&this.sormonta(o)){ const R=o.r*1.03,d=((x-o.x)**2+(z-o.z)**2)/(R*R); if(d<1) m=Math.max(m,o.y+o.r*(.35+.88*Math.sqrt(1-d))); } } return m; }
   // Alberi, massi e cespugli: celle di 8 m. t: 0 abete, 1 larice, 2 masso, 3 cespuglio
   oggetto(i,j){ const k=i*8192+j; let o=this.co.get(k); if(o!==undefined)return o; o=null; const x=(i+.12+.76*this.caso(i,j,11))*8,z=(j+.12+.76*this.caso(i,j,12))*8,c=this.caso(i,j,13); if(Math.abs(x)<this.w/2-20&&Math.abs(z)<this.w/2-20){
-      const b=this.classe(x,z,1),q=this.classe(x,z,2),g=this.classe(x,z,3)+this.classe(x,z,4),pr=b*.86+q*.62+g*.16+.018; if(c<pr){ const g0=this.grezzo; this.grezzo=true; const y=this.suolo(x,z); this.grezzo=g0; const cu=Math.abs(x-this.campo.x)-this.campo.a,cv=Math.abs(z-this.campo.z)-this.campo.b,libero=(this.vc<0||this.vd>this.vw+2.1)&&this.fd>this.fw+1.5&&this.acqua<y&&Math.max(cu,cv)>5&&!this.inMuro(x,z,3); if(libero){
+      const b=this.classe(x,z,1),q=this.classe(x,z,2),g=this.classe(x,z,3)+this.classe(x,z,4),pr=b*.86+q*.62+g*.16+.018; if(c<pr){ const g0=this.grezzo; this.grezzo=true; const y=this.suolo(x,z); this.grezzo=g0; const cu=Math.abs(x-this.campo.x)-this.campo.a,cv=Math.abs(z-this.campo.z)-this.campo.b,libero=(this.vc<0||this.vd>this.vw+2.1)&&this.fd>this.fw+1.5&&this.acqua<y&&Math.max(cu,cv)>5&&this.inZona<.6&&!this.inMuro(x,z,3); if(libero){
           const s=this.caso(i,j,14),e=this.caso(i,j,15); let t; if(g>.5) t=2; else if(q>b&&c<q*.62) t=e<.16&&y<2050?1:3; else if(b>.2) t=e<liscio(1250,1900,y)*.8+.1?1:0; else t=y<1950&&e<.5?1:e<.75?2:3; if(this.pend>1.25&&t<2) t=2;
           o=t<2?{t,x,z,y:y-.15,r:.2+.16*s,s:.62+.62*s,g:e*6.28}:t===2?{t,x,z,y:y-.25,r:.7+1.1*s*s,s:1,g:e*6.28}:{t,x,z,y:y-.1,r:0,s:.6+.7*s,g:e*6.28}; } } }
     if(this.co.size>120000)this.co.clear(); this.co.set(k,o); return o; }
@@ -101,4 +120,4 @@ class Terreno{
   inMuro(x,z,m){ for(const k of this.bm.get(Math.floor(x/32)*8192+Math.floor(z/32))||[]){ const e=this.edifici[k],u=(x-e.x)*e.c+(z-e.z)*e.s,v=-(x-e.x)*e.s+(z-e.z)*e.c; if(Math.abs(u)<e.l/2+m&&Math.abs(v)<e.p/2+m)return e; } return null; }
   ostacoli(x,z,R,out=[]){ out.length=0; for(let i=Math.floor((x-R)/8);i<=(x+R)/8;i++)for(let j=Math.floor((z-R)/8);j<=(z+R)/8;j++){ const o=this.oggetto(i,j); if(o&&o.r&&(o.x-x)**2+(o.z-z)**2<(R+o.r)**2) out.push(o); } return out; }
 }
-if(typeof module!=='undefined') module.exports={Terreno,FONDI,clamp,lerp,liscio}; else Object.assign(self,{Terreno,FONDI,clamp,lerp,liscio});
+if(typeof module!=='undefined') module.exports={Terreno,FONDI,PASSAGGI,clamp,lerp,liscio}; else Object.assign(self,{Terreno,FONDI,PASSAGGI,clamp,lerp,liscio});
