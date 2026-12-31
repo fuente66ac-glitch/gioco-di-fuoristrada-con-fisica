@@ -1,7 +1,7 @@
 // Tiene il gioco sul telefono e lo aggiorna. File creato da strumenti/prepara.js: non modificarlo a mano.
 'use strict';
-const VERSIONE='22b247a88d', FILE={
- "index.html": "008cfd79e1793185",
+const VERSIONE='ce0ab17f5f', FILE={
+ "index.html": "f9feb77f158f339d",
  "app.js": "410b9d2422af75fd",
  "three.min.js": "170c6789f43217c9",
  "manifest.webmanifest": "9e3c8ae276f93c2d",
@@ -17,8 +17,8 @@ const VERSIONE='22b247a88d', FILE={
  "draga.js": "1faa60d476b52722",
  "toyota.js": "66fb3e38ee20b01b",
  "panda.js": "9c1d7ac9a2c12f64",
- "carrello.js": "d984002c9122b02d",
- "gioco.js": "8d75290d543e2bce",
+ "carrello.js": "bf1208f93715f1db",
+ "gioco.js": "dd05d8f11338dbac",
  "zona.json": "96d077426ca8c48c",
  "suoli.jpg": "b570f8c5b8c21aba",
  "rilievi.jpg": "edeec4cf80a3e672",

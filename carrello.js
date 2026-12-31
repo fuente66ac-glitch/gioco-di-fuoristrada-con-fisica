@@ -31,14 +31,14 @@ class Carrello{
   // il mezzo S è tutto sul pianale?
   sopra(S){ if(!this.fermo||this.u[1]<.6)return false; return S.r.every(w=>{ const a=w.P[0]-this.pia[0],b=w.P[2]-this.pia[2],s=(a*this.d[2]-b*this.d[0])/this.det,t=(this.f[0]*b-this.f[2]*a)/this.det; return s>CAR.dietro-.12&&s<CAR.davanti&&Math.abs(t)<CAR.largo&&w.P[1]>this.pia[1]+this.f[1]*s-.1; }); }
   // ---- 120 volte al secondo: cosa c'è sotto le ruote e intorno
-  prepara(DT){ const T=this.T; this.assi(); const {f,u,d}=this; this.nuovo=Math.max(0,(this.nuovo||0)-DT);
+  prepara(DT){ const T=this.T,pi=T.pianale; T.pianale=null; /* non sale sull'altro carrello: ci sbatte contro */ this.assi(); const {f,u,d}=this; this.nuovo=Math.max(0,(this.nuovo||0)-DT);
     this.r.forEach((w,i)=>{ const b=this.braccio(CAR.assi[i>>1],CAR.hub,(i&1?1:-1)*CAR.c/2); w.b=b; const P=w.P=[this.x+b[0],this.y+b[1],this.z+b[2]],R=CAR.R; let top=-1e9; const H=[]; for(const a of [-1,-.6,-.25,0,.25,.6,1]){ const s=Math.sin(a)*R,c=Math.cos(a)*R,h=T.quota(P[0]+f[0]*s,P[2]+f[2]*s)+c-f[1]*s; H.push([a,h]); if(h>top)top=h; }
       // la gomma appoggia dove il profilo del terreno la tocca per primo; con due appoggi la spinta è in mezzo
       let sa=0,ca=0; for(const [a,h] of H){ const p=Math.exp((h-top)/.012); sa+=p*Math.sin(a); ca+=p*Math.cos(a); } { const l=Math.hypot(sa,ca); sa/=l; ca/=l; } const g=(T.suolo(P[0]+d[0]*.15,P[2]+d[2]*.15)-T.suolo(P[0]-d[0]*.15,P[2]-d[2]*.15))/.3; w.n=norma([u[0]*ca-f[0]*sa-d[0]*(g-d[1]),u[1]*ca-f[1]*sa,u[2]*ca-f[2]*sa-d[2]*(g-d[1])]);
       T.suolo(P[0],P[2]); T.pesi(P[0],P[2],this.pes); const ba=T.bagna||0; let mu=0,rr=0,mo=0,q=0; this.pes.forEach((p,k)=>{ mu+=p*FONDI[k].mu*(1-.2*ba); rr+=p*FONDI[k].rr; mo+=p*FONDI[k].molle; if(p>q){ q=p; w.fondo=k; } }); w.mu=mu*.95; w.af=mo*.05+(T.melma||0)*.02; w.rr=rr+w.af*1.5+(w.comp||0); w.c=(top-w.af-P[1])*w.n[1]; w.acqua=Math.max(0,T.acqua-(P[1]-R)); if(w.acqua) w.rr+=w.acqua*.12; });
     // telaio contro terreno, alberi, muri e mezzi fermi
     const C=this.C=[]; for(const p of [...CAR.punti,...(this.carico?[[.3,2.25,-.8],[.3,2.25,.8]]:[])]){ const b=this.braccio(...p),h=T.quota(this.x+b[0],this.z+b[2]),y=this.y+b[1]; if(h>y-.03){ const e=.3,X=this.x+b[0],Z=this.z+b[2]; C.push({b,n:norma([T.suolo(X-e,Z)-T.suolo(X+e,Z),2*e,T.suolo(X,Z-e)-T.suolo(X,Z+e)]),D:Math.min(.3,h-y),k:90000,mu:.45}); } }
-    if(this.u[1]>.4) Fisica.ostacoli(this,this.ing,T,C); }
+    if(this.u[1]>.4){ const m=T.mezzi; T.mezzi=[...m||[],...(T.carri||[]).filter(c=>c!==this&&c.fermo&&c.f)]; Fisica.ostacoli(this,this.ing,T,C); T.mezzi=m; } T.pianale=pi; }
   // ---- 600 volte al secondo: h posizione del gancio, hv velocità, ft verso del mezzo. Restituisce la forza sul mezzo
   sotto(dt,hx,hy,hz,hv,ft){ this.assi(); const {f,u,d}=this; let Fx=0,Fy=-this.m*G,Fz=0,Mx=0,My=0,Mz=0; const app=(b,x,y,z)=>{ Fx+=x; Fy+=y; Fz+=z; Mx+=b[1]*z-b[2]*y; My+=b[2]*x-b[0]*z; Mz+=b[0]*y-b[1]*x; }, vel=b=>[this.vx+this.wy*b[2]-this.wz*b[1],this.vy+this.wz*b[0]-this.wx*b[2],this.vz+this.wx*b[1]-this.wy*b[0]];
     // sfera del gancio: rigida, libera di girare; subito dopo l'aggancio prende presa piano
@@ -57,7 +57,7 @@ class Carrello{
   testo(){ return {x:this.x,y:this.y,z:this.z,q:this.q,t:this.traino,k:this.carico}; }
 }
 // ---- il modello
-function creaCarrello(env){ const {G,S,sporco,V3,std,fango,agg,cubo,estr}=officina(env,.42,.9); const mT=fango(std('#e2a11b',.5,.2)),mP=fango(std('#8f959a',.6,.4)),mN=fango(std('#17181a',.9,.05)),mM=std('#b9bdc1',.35,.8),mR=std('#8e0f12',.35,.1,{emissive:'#ff1408',emissiveIntensity:.15}),mA=std('#e2721a',.35,.1),L=CAR.largo,A=CAR.alto,D=CAR.davanti,B=CAR.dietro,C=(D+B)/2,U=D-B;
+function creaCarrello(env,tinta='#e2a11b'){ const {G,S,sporco,V3,std,fango,agg,cubo,estr}=officina(env,.42,.9); const mT=fango(std(tinta,.5,.2)),mP=fango(std('#8f959a',.6,.4)),mN=fango(std('#17181a',.9,.05)),mM=std('#b9bdc1',.35,.8),mR=std('#8e0f12',.35,.1,{emissive:'#ff1408',emissiveIntensity:.15}),mA=std('#e2721a',.35,.1),L=CAR.largo,A=CAR.alto,D=CAR.davanti,B=CAR.dietro,C=(D+B)/2,U=D-B;
   // pianale di doghe, longheroni, traverse, sponda davanti
   for(let i=0;i<5;i++) cubo(U-.02,.035,.44,mP,C,A-.02,-.92+i*.46); for(const s of [-1,1]){ cubo(U,.13,.07,mT,C,A-.09,s*(L-.03)); cubo(U,.05,.05,mT,C,A+.045,s*(L-.01)); cubo(U-.1,.1,.07,mN,C,A-.1,s*.5); } for(let i=0;i<6;i++) cubo(.06,.08,2.3,mN,B+.15+i*.94,A-.1,0); cubo(.08,.3,2.36,mT,D-.04,A+.14,0); for(const z of [-.75,0,.75]) cubo(.09,.3,.06,mN,D-.03,A+.14,z);
   // timone a V, occhione, ruotino, cassetta
