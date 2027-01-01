@@ -11,7 +11,7 @@ Quando esce una versione nuova, nel menu del gioco compare «Aggiorna il gioco»
 
 ## Com'è fatto
 
-- `fisica.js` fisica dei mezzi, `terreno.js` e `solchi.js` terreno, solchi e scavi, `cantiere.js` escavatore e cassone ribaltabile, `verricello.js` cavo e punti di attacco, `mondo.js` base del paesaggio, `stile.js` il suo aspetto disegnato, `vitara.js`, `pickup.js`, `camion.js` (anche ribaltabile), `draga.js`, `toyota.js`, `patrol.js`, `transit.js`, `panda.js`, `carrello.js` modelli dei mezzi, `garage.js` il capannone di Limonetto e il lavaggio, `carriera.js` listino, modifiche, usura e lavori della carriera, `ufficio.js` svolgimento dei lavori e schermata del garage, `gioco.js` comandi e schermate.
+- `fisica.js` fisica dei mezzi, `terreno.js` e `solchi.js` terreno, solchi e scavi, `cantiere.js` escavatore e cassone ribaltabile, `verricello.js` cavo e punti di attacco, `danni.js` ammaccature, guasti e costi, `mondo.js` base del paesaggio, `stile.js` il suo aspetto disegnato, `vitara.js`, `pickup.js`, `camion.js` (anche ribaltabile), `draga.js`, `toyota.js`, `patrol.js`, `transit.js`, `panda.js`, `carrello.js` modelli dei mezzi, `garage.js` il capannone di Limonetto e il lavaggio, `carriera.js` listino, modifiche, usura e lavori della carriera, `ufficio.js` svolgimento dei lavori e schermata del garage, `gioco.js` comandi e schermate.
 - `app.js` e `sw.js`: installazione, uso senza internet, aggiornamenti.
 - `pagina-claude/index.html`: la pagina originale, usata dal gioco su Claude con gli stessi file. `index.html` nasce da questa: non va modificato a mano.
 - `prove/`: controlli della fisica e dell'app.
@@ -31,6 +31,7 @@ Quando esce una versione nuova, nel menu del gioco compare «Aggiorna il gioco»
 - `node prove/verricello.js`: un mezzo ne raddrizza un altro, dal punto giusto e da quello sbagliato.
 - `V=vitara node prove/binari.js`: solchi che guidano le ruote, pioggia sui solchi in piano e in pendenza, versanti che asciugano prima.
 - `V=vitara node prove/guida.js`: discese a freno motore, cambi in salita, frenate, buche.
+- `node prove/danni.js`: urti contro un albero a varie velocità, guasti, costi, salvataggio dei danni.
 - `node prove/carriera.js`: lavori, paghe, modifiche, usura e conti della carriera.
 - `node prove/carrello.js`: carrello vuoto e carico dietro ai mezzi che trainano, carico dalle rampe, urti.
 - `V=toyota node prove/suolo.js`: come cedono sabbia, argilla, prato e fango.
