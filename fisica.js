@@ -176,7 +176,7 @@ function passo(S,c,T,DT){
   for(const k of C) if(k.ob){ let n=0; for(const q of C) if(q.ob&&q.corpo===k.corpo&&(k.corpo||k.largo&&q.largo||q===k)) n++; k.parte=1/n; }
   S.urto=0; S.colpo=null;
   // soffietti ad aria dietro: si gonfiano piano sotto carico finché il retro torna alla sua altezza, e si sgonfiano da scarichi. Le buche non li muovono
-  if(VIT.soffietti){ const c=(S.r[2].c+S.r[3].c)/2; S.calo=(S.calo||0)+(c-(S.calo||0))*DT/1.5; if(Math.abs(S.calo)>.004) S.aria=clamp((S.aria||0)+DT*S.calo*VIT.kS[1]*.4,0,VIT.soffietti); } else S.aria=0;
+  if(VIT.soffietti){ const c=(S.r[2].c+S.r[3].c)/2; S.calo=(S.calo||0)+(c-(S.calo||0))*DT/.6; if(Math.abs(S.calo)>.004) S.aria=clamp((S.aria||0)+DT*S.calo*VIT.kS[1]*.8,0,VIT.soffietti); } else S.aria=0;
   // ---- aria: a 2000 m ce n'è il 18% in meno, per il motore e per la resistenza
   const aria=Math.pow(clamp(1-2.2558e-5*S.y,.5,1),4.256),fiato=1-(1-aria)*(VIT.turbo??1),gr=VIT.gr||1,fr0=VIT.fr0||80; // il turbo recupera gran parte della quota
   // ---- motore annegato se l'acqua arriva alla presa d'aria; riparte all'asciutto insistendo col gas
@@ -201,7 +201,7 @@ function passo(S,c,T,DT){
         if(a===0&&Fr>VIT.taglia*(VIT.scudo?3.2:2.1)&&!S.storto){ S.storto=(i?1:-1)*.07; S.eventi.push('sterzo'); } }
       const res=w.rr*N*clamp(vx*2,-1,1),aq=w.acqua>0?clamp(330*w.acqua*w.acqua*vx*Math.abs(vx)*1.6+160*w.acqua*vx,-3500,3500):0;
       const cx=(Fl-res-aq),F=[w.n[0]*N+w.t[0]*cx+w.s[0]*Fs,w.n[1]*N+w.t[1]*cx+w.s[1]*Fs,w.n[2]*N+w.t[2]*cx+w.s[2]*Fs],Fu=dot(F,u); if(w.sas&&N>20){ const g=w.sp||(w.sp=[0,0,0]); g[0]-=F[0]/SUB; g[1]+=F[1]/SUB; g[2]-=F[2]/SUB; }
-      const z_=(i&1?1:-1)*S.torce*(a?-.25:.25)*VIT.c,cc=w.c+z_,med=(w.c+o.c)/2,dif=(w.c-o.c)/2+z_; let Fm_=Math.max(0,F0[a]-PR+VIT.kS[a]*(med+dif*VIT.rollio[a]))*(w.molla?.76:1)+(a?S.aria||0:0)+(w.vc>0?VIT.cB[a]:VIT.cR[a])*(w.amm?.18:1)*1.25*w.vc/(1+Math.abs(w.vc)/1.2)+VIT.secco[a]*clamp(w.vc/.03,-1,1); if(cc>VIT.su[a]) { const g=cc-VIT.su[a]; if(S.rompi&&w.vc>(w.battuta||0)) w.battuta=w.vc; Fm_+=((g*120000+g*g*2.4e6)*(1+.4*clamp(w.vc/.25,-1,1))+Math.max(0,w.vc)*2500)*gr; /* il tampone di gomma si scalda: spinge forte entrando, molto meno tornando */ } 
+      const z_=(i&1?1:-1)*S.torce*(a?-.25:.25)*VIT.c,cc=w.c+z_,med=(w.c+o.c)/2,dif=(w.c-o.c)/2+z_; let Fm_=Math.max(0,F0[a]-PR+VIT.kS[a]*(med+dif*VIT.rollio[a]))*(w.molla?.76:1)+(a&&S.aria?S.aria*clamp(1+w.c*6,.5,1.9):0) /* l'aria compressa diventa più dura */+(w.vc>0?VIT.cB[a]:VIT.cR[a])*(w.amm?.18:1)*1.25*w.vc/(1+Math.abs(w.vc)/1.2)+VIT.secco[a]*clamp(w.vc/.03,-1,1); if(cc>VIT.su[a]) { const g=cc-VIT.su[a]; if(S.rompi&&w.vc>(w.battuta||0)) w.battuta=w.vc; Fm_+=((g*120000+g*g*2.4e6)*(1+.4*clamp(w.vc/.25,-1,1))+Math.max(0,w.vc)*2500)*gr; /* il tampone di gomma si scalda: spinge forte entrando, molto meno tornando */ } 
       
       // i bracci e il centro di rollio portano una parte delle forze direttamente, senza passare dalle molle
       const Fd=dot(F,d),Ff=dot(F,f),br=(a?-1:1)*VIT.bracci[a]*Ff,V=(i&1?-1:1)*S.asse[a]/VIT.c+br; lat[a]+=Fd;
