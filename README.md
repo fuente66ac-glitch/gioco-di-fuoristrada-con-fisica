@@ -11,7 +11,7 @@ Quando esce una versione nuova, nel menu del gioco compare «Aggiorna il gioco»
 
 ## Com'è fatto
 
-- `fisica.js` fisica dei mezzi, `terreno.js` e `solchi.js` terreno, solchi e scavi, `cantiere.js` escavatore e cassone ribaltabile, `verricello.js` cavo e punti di attacco, `danni.js` ammaccature, guasti e costi, `mondo.js` base del paesaggio, `stile.js` il suo aspetto disegnato, `vitara.js`, `pickup.js`, `camion.js` (anche ribaltabile), `draga.js`, `toyota.js`, `patrol.js`, `transit.js`, `panda.js` (4x4 e 1000 a trazione anteriore), `jimny.js`, `niva.js`, `cinquecento.js`, `impreza.js`, `unimog.js`, `carrello.js` modelli dei mezzi, `garage.js` il capannone di Limonetto e il lavaggio, `carriera.js` listino, modifiche, usura e lavori della carriera, `ufficio.js` svolgimento dei lavori e schermata del garage, `gioco.js` comandi e schermate.
+- `fisica.js` fisica dei mezzi, `terreno.js` e `solchi.js` terreno, solchi e scavi, `cantiere.js` escavatore e cassone ribaltabile, `verricello.js` cavo e punti di attacco, `danni.js` ammaccature, guasti e costi, `mondo.js` base del paesaggio, `stile.js` il suo aspetto disegnato, `vitara.js`, `pickup.js`, `camion.js` (anche ribaltabile), `draga.js`, `toyota.js`, `patrol.js`, `trattore.js`, `transit.js`, `panda.js` (4x4 e 1000 a trazione anteriore), `jimny.js`, `niva.js`, `cinquecento.js`, `impreza.js`, `unimog.js`, `carrello.js` modelli dei mezzi, `garage.js` il capannone di Limonetto e il lavaggio, `carriera.js` listino, modifiche, usura e lavori della carriera, `ufficio.js` svolgimento dei lavori e schermata del garage, `gioco.js` comandi e schermate.
 - `app.js` e `sw.js`: installazione, uso senza internet, aggiornamenti.
 - `pagina-claude/index.html`: la pagina originale, usata dal gioco su Claude con gli stessi file. `index.html` nasce da questa: non va modificato a mano.
 - `prove/`: controlli della fisica e dell'app.
@@ -27,6 +27,7 @@ Quando esce una versione nuova, nel menu del gioco compare «Aggiorna il gioco»
 - `V=crawler node prove/zona.js`: i dieci passaggi della zona crawler nei due versi.
 - `V=camion B=1 node prove/fango.js`: sei passaggi nel fango (`B`: 0 gomme gonfie, 1 sgonfie).
 - `V=toyota node prove/scavi.js`: terra di riporto che si compatta, ciglio dello scavo che cede sotto il peso, gomma che si piega in curva.
+- `node prove/misura.js`: la funzione principale della fisica resta abbastanza corta da essere ottimizzata dal browser.
 - `node prove/buca.js`: l'escavatore cade in uno scavo e tocca le pareti.
 - `node prove/verricello.js`: un mezzo ne raddrizza un altro, dal punto giusto e da quello sbagliato.
 - `V=vitara node prove/binari.js`: solchi che guidano le ruote, pioggia sui solchi in piano e in pendenza, versanti che asciugano prima.

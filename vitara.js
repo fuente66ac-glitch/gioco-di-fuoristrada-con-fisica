@@ -2,7 +2,7 @@
 // Origine: a terra, a metà del passo. X avanti, Y su, Z destra.
 'use strict';
 {
-const TINTE={nero:'#111316',bianco:'#e6e6e0',rosso:'#a3121a',blu:'#17356e',verde:'#1f4a3a',giallo:'#e3a012'};
+const TINTE={nero:'#111316',bianco:'#e6e6e0',rosso:'#a3121a',blu:'#17356e',verde:'#1f4a3a',giallo:'#e3a012',arancio:'#b8481e'};
 // Attrezzi comuni: materiali, fango che sale dal basso, pezzi. passo: distanza delle ruote dal centro, alto: quanto il fango cala salendo
 function officina(env,passo=1.1,alto=.62){
   const V3=(x,y,z)=>new THREE.Vector3(x,y,z),G=new THREE.Group(),S=new THREE.Group(); G.add(S); const sporco={value:0};
