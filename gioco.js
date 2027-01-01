@@ -337,8 +337,8 @@ function cartello(k,y,n,sotto){ const g=new THREE.Group(),t=new THREE.CanvasText
 // ---------- carriera e salvataggi ----------
 function apriCarriera(){ const g={get S(){return S},get T(){return T},get M(){return M},get mac(){return mac},get stato(){return stato},get tiro(){return tiro},flotta,carri,MACCHINE,CARRI,corto,LUOGHI,avvisa,clic,colpo,km,legato,postoGarage,postoLibero,metti,mettiLibero,stacca,leve,menu,parti,carro,lontano:lontano_,salva,
   sali:k=>{ saliDaMenu(k); if(stato==='menu') segna(); }, centra:k=>{ if(fatte[k]) centra(fatte[k],k); }, crea:(k,x,z,a,d)=>{ modello(k); const o=posaMezzo(k,x,z,a,d); elencoMezzi(); return o; },
-  riposa(k,x,z,a){ const v=flotta[k]; if(!v) return; if(tiro?.o===v) tiro=null; for(const c of carri) if(c.traino===k) c.traino=null; posaMezzo(k,x,z,a,{t:v.trazione,b:v.blocco,p:v.bar,d:copiaDanni(v),s:v.sporco,...extra(k,v)}); },
-  togli(k){ legato(k)?.scarica(); if(tiro?.o===flotta[k]) tiro=null; if(k===mac||!flotta[k])return; delete flotta[k]; if(fatte[k]) fatte[k].G.visible=false; registra(mac,S); },
+  riposa(k,x,z,a){ const v=flotta[k]; if(!v) return; scelta=null; if(tiro?.o===v) tiro=null; for(const c of carri) if(c.traino===k) c.traino=null; posaMezzo(k,x,z,a,{t:v.trazione,b:v.blocco,p:v.bar,d:copiaDanni(v),s:v.sporco,...extra(k,v)}); },
+  togli(k){ scelta=null; legato(k)?.scarica(); if(tiro?.o===flotta[k]) tiro=null; if(k===mac||!flotta[k])return; delete flotta[k]; if(fatte[k]) fatte[k].G.visible=false; registra(mac,S); },
   rifai,contakm,butta(k){ const v=fatte[k]; if(v) M.s.remove(v.G); delete fatte[k]; elencoMezzi(); },
   carrelloQui(k){ const c=carro(k); if(S.traino===c) stacca(); c.traino=null; const p=postoGarage(k)||postoLibero(...T.garage.punto(4,0),5,[[S.x,S.z,VI().ing[0]+1],...altri().map(q=>[flotta[q].x,flotta[q].z,Fisica.AUTO[q].ing[0]+1])]); c.fermo=true; c.aTerra(...p,T.garage.a); elencoMezzi(); },
   sana(k){ const o=flotta[k]; mettiDanni(o,{}); o.r.forEach(r=>r.taglio=r.stalla=0); o.scorta=true; o.tFr=20; },
