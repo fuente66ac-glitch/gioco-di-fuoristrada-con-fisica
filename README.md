@@ -11,7 +11,7 @@ Quando esce una versione nuova, nel menu del gioco compare «Aggiorna il gioco»
 
 ## Com'è fatto
 
-- `fisica.js` fisica dei mezzi, `terreno.js` e `solchi.js` terreno, solchi e scavi, `cantiere.js` escavatore e cassone ribaltabile, `verricello.js` cavo e punti di attacco, `danni.js` ammaccature, guasti e costi, `mondo.js` base del paesaggio, `stile.js` il suo aspetto disegnato, `vitara.js`, `pickup.js`, `camion.js` (anche ribaltabile), `draga.js`, `toyota.js`, `patrol.js`, `transit.js`, `panda.js`, `carrello.js` modelli dei mezzi, `garage.js` il capannone di Limonetto e il lavaggio, `carriera.js` listino, modifiche, usura e lavori della carriera, `ufficio.js` svolgimento dei lavori e schermata del garage, `gioco.js` comandi e schermate.
+- `fisica.js` fisica dei mezzi, `terreno.js` e `solchi.js` terreno, solchi e scavi, `cantiere.js` escavatore e cassone ribaltabile, `verricello.js` cavo e punti di attacco, `danni.js` ammaccature, guasti e costi, `mondo.js` base del paesaggio, `stile.js` il suo aspetto disegnato, `vitara.js`, `pickup.js`, `camion.js` (anche ribaltabile), `draga.js`, `toyota.js`, `patrol.js`, `transit.js`, `panda.js` (4x4 e 1000 a trazione anteriore), `jimny.js`, `carrello.js` modelli dei mezzi, `garage.js` il capannone di Limonetto e il lavaggio, `carriera.js` listino, modifiche, usura e lavori della carriera, `ufficio.js` svolgimento dei lavori e schermata del garage, `gioco.js` comandi e schermate.
 - `app.js` e `sw.js`: installazione, uso senza internet, aggiornamenti.
 - `pagina-claude/index.html`: la pagina originale, usata dal gioco su Claude con gli stessi file. `index.html` nasce da questa: non va modificato a mano.
 - `prove/`: controlli della fisica e dell'app.
@@ -22,7 +22,7 @@ Quando esce una versione nuova, nel menu del gioco compare «Aggiorna il gioco»
 
 ## Prove
 
-- `node prove/fisica-vitara.js`, `fisica-crawler.js`, `fisica-camion.js`, `fisica-toyota.js`, `fisica-panda.js`: confronto con valori teorici e reali. Per Patrol e Transit: `V=patrol node prove/fisica-toyota.js` (i valori reali scritti accanto sono del Toyota).
+- `node prove/fisica-vitara.js`, `fisica-crawler.js`, `fisica-camion.js`, `fisica-toyota.js`, `fisica-panda.js`: confronto con valori teorici e reali. Per Patrol, Transit, Jimny e Panda 1000 (`panda2`): `V=patrol node prove/fisica-toyota.js` (i valori reali scritti accanto sono del Toyota).
 - `V=camion node prove/campo.js`: gli ostacoli del campo prova (`V` può essere `vitara`, `crawler`, `camion`).
 - `V=crawler node prove/zona.js`: i dieci passaggi della zona crawler nei due versi.
 - `V=camion B=1 node prove/fango.js`: sei passaggi nel fango (`B`: 0 gomme gonfie, 1 sgonfie).
