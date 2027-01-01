@@ -194,7 +194,10 @@ function cambio(S,c,DT){ // automatismo del cambio manuale: sceglie la marcia co
 function nevaPancia(S,T,C,DT){ let n=0; for(const p of PUNTI) if(p[1]+VIT.h<VIT.basso+.25) n++; const ar=VIT.ing[0]*VIT.ing[1]*4*.55/n,V=Math.hypot(S.vx,S.vz),{f,u,d}=S,giu=T.pianale; S.sp_=(S.sp_||0)+V*DT; const passa=S.segna&&S.sp_>.12; if(passa) S.sp_=0;
     for(const p of PUNTI){ const py=p[3]===undefined?p[1]:p[1]+(S.r[p[3]*2].c+S.r[p[3]*2+1].c)/2,b=[f[0]*p[0]+u[0]*py+d[0]*p[2],f[1]*p[0]+u[1]*py+d[1]*p[2],f[2]*p[0]+u[2]*py+d[2]*p[2]],x=S.x+b[0],z=S.z+b[2],y=S.y+b[1]; const h=T.suolo(x,z),so=T.neve*(1-pressa(T.batt)),D=h+so-y; if(so<.03||D<=.005||giu&&giu.piano(x,z)>h+.1)continue; const e=Math.min(.93,D/so),N=Math.min(.5*VIT.m*G,ar*6500*e/(1.04-e)); C.push({b,n:[0,1,0],D,k:N/D,mu:.14,sas:null,mor:0,nev:1}); if(passa&&T.sol) T.sol.spiana(x,z,Math.max(.02,so-D*.45)); }
     if(V>.15){ const a=Math.sign(S.vF||1),q=VIT.ing[0]+.25,fx=S.f[0]*a,fz=S.f[2]*a; let t=0; for(const s of [-.6,0,.6]){ T.suolo(S.x+fx*q+S.d[0]*s*VIT.ing[1],S.z+fz*q+S.d[2]*s*VIT.ing[1]); t+=Math.max(0,T.neve*(1-pressa(T.batt))-VIT.basso)/3; } if(t>.01){ const la=VIT.ing[1]*2; S.ara+=Math.min(.5*VIT.m*G,13.6*Math.pow(180*la*t,1.26)+.5*180*la*t*V*V)*Math.min(1,V*1.5); } }}
-function nevaRuota(S,T,w,P,an,R0,basso){ const av_=Math.hypot(S.vx,S.vz); if(av_>.05||Math.abs(w.om)>.3){ /* la neve ancora soffice davanti alla ruota va schiacciata: R = 13,6 (densità × larghezza × arco immerso)^1,26, misure CRREL; in velocità bisogna anche spostarla. Nella traccia già fatta non costa quasi niente */ const o=av_>.3?[S.vx/av_,S.vz/av_]:[w.fw[0]*Math.sign(w.om||1),w.fw[2]*Math.sign(w.om||1)]; T.suolo(P[0]+o[0]*.45,P[2]+o[1]*.45); const z=T.neve*(1-pressa(T.batt)); if(z>.008){ const ro=lerp(180,500,T.batt),la=VIT.orma*1.25,a=R0*Math.acos(clamp(1-z/R0,-.6,1)),F=13.6*Math.pow(ro*la*a,1.26)*(1-.2*basso)+.7*ro*la*z*av_*av_; w.rr+=Math.min(.6,F/Math.max(w.N,F0[an?0:1]*.5)); w.nv=z; } } }
+// Gomme da neve (VIT.gn): in frenata un quinto di strada in meno sulla neve e un terzo sul ghiaccio, prove Tire Rack ed Edmunds. Catene (VIT.cat, quanto resta da 1 a 0) su tutte le ruote dei 4x4, sulle motrici degli altri: sul ghiaccio .12-.18 dalle tabelle, sulla neve stimato; sull'asfalto il ferro striscia
+const catena=an=>VIT.cat>0&&(!VIT.duePer||an===!!VIT.davanti);
+function tieneNeve(w,an,cop,nU,nG,basso){ const gn=!!VIT.gn,cat=catena(an),nudo=w.mu*(gn?.95:.85)*(cat?.85:1); if(!(cop>0)){ w.mu=nudo; return; } const tas=.8+.45*(VIT.presa[3]-.6); let m=lerp(lerp(.36,.31,nU)*(1+.24*basso*(1-nU))*tas*(gn?1.25:1),(.1+.02*tas)*(gn?1.5:1),nG); if(cat) m=Math.max(m*1.08,lerp(lerp(.48,.43,nU),.18,nG)); w.mu=lerp(nudo,m*(w.giu?.72:1),cop); w.cala+=cop*lerp(.12,.32,nG)*(cat?.5:1); w.mo=.25*cop*(1-nU); }
+function nevaRuota(S,T,w,P,an,R0,basso){ if(catena(an)) w.rr+=.008; const av_=Math.hypot(S.vx,S.vz); if(av_>.05||Math.abs(w.om)>.3){ /* la neve ancora soffice davanti alla ruota va schiacciata: R = 13,6 (densità × larghezza × arco immerso)^1,26, misure CRREL; in velocità bisogna anche spostarla. Nella traccia già fatta non costa quasi niente */ const o=av_>.3?[S.vx/av_,S.vz/av_]:[w.fw[0]*Math.sign(w.om||1),w.fw[2]*Math.sign(w.om||1)]; T.suolo(P[0]+o[0]*.45,P[2]+o[1]*.45); const z=T.neve*(1-pressa(T.batt)); if(z>.008){ const ro=lerp(180,500,T.batt),la=VIT.orma*1.25,a=R0*Math.acos(clamp(1-z/R0,-.6,1)),F=13.6*Math.pow(ro*la*a,1.26)*(1-.2*basso)+.7*ro*la*z*av_*av_; w.rr+=Math.min(.6,F/Math.max(w.N,F0[an?0:1]*.5)); w.nv=z; } } }
 
 // c: gas, freno, sterzo (rad alle ruote), mano, retro, marcia, tiro (il cavo di verricello.js)
 function passo(S,c,T,DT){
@@ -224,8 +227,7 @@ function passo(S,c,T,DT){
     // oltre il picco: roccia e asfalto calano, le radici si strappano, l'argilla asciutta si sgretola; nella sabbia e nel fango no
     w.cala=(pes[2]+pes[4])*.14+pes[0]*.13+pes[1]*ar*.12*(1-.5*ba);
     // neve: fresca si compatta sotto i tasselli e si fa mordere, battuta tiene un terzo dell'asfalto, lucidata quasi niente. Tasselli alti aiutano, e sgonfiando nella fresca l'impronta si allunga
-    if(cop>0){ const tas=.8+.45*(VIT.presa[3]-.6),m=lerp(lerp(.36,.31,nU)*(1+.24*basso*(1-nU))*tas,.1+.02*tas,nG); w.mu=lerp(w.mu*.85,m,cop)*(w.giu?.72:1); w.cala+=cop*lerp(.12,.32,nG); w.mo=.25*cop*(1-nU); }
-    else if(T.inverno&&!pia) w.mu*=.85;
+    if(T.inverno&&!pia) tieneNeve(w,an,cop,nU,nG,basso);
     // la terra morbida sta in serie con la gomma: più cedevole, e assorbe i rimbalzi
     w.kt=kt*(w.giu?.17:1)/(1+.5*Math.min(1,mo)); w.ct=VIT.ct*(1+2.5*Math.min(1,mo)); w.rr=rr*(b===4||b===2?1+.8*basso:1-.35*basso)+w.af*1.35+(S.segna?w.comp||0:0)+(w.giu?.07:0); const ac=T.acqua; w.acqua=Math.max(0,ac-(P[1]-R0)); if(w.acqua>0){ w.mu*=.88; S.acqua=Math.max(S.acqua,w.acqua); livello=Math.max(livello,ac); volume+=clamp((ac-(S.y-.25))/.9,0,1)*.25; }
     w.nv=0; if(T.inverno&&!pia&&w.N>50) nevaRuota(S,T,w,P,an,R0,basso);
@@ -318,7 +320,7 @@ function passo(S,c,T,DT){
   S.ax+=(fmed-S.ax)*.1; S.vF=S.vx*S.f[0]+S.vy*S.f[1]+S.vz*S.f[2]; S.becc=Math.asin(clamp(S.f[1],-1,1)); S.roll=Math.atan2(-S.d[1],S.u[1]); // muso su positivo, inclinata a destra positivo
 }
 // cambia le caratteristiche di un mezzo (modifiche montate in carriera)
-function modifica(nome,o){ const V=AUTO[nome]; for(const k in V) delete V[k]; Object.assign(V,o); delete pronti[nome]; if(VIT===V) usa(nome); }
+function modifica(nome,o){ const V=AUTO[nome],{gn,cat}=V; for(const k in V) delete V[k]; Object.assign(V,o); if(gn) V.gn=gn; if(cat) V.cat=cat; delete pronti[nome]; if(VIT===V) usa(nome); }
 const Fisica={AUTO,usa,pesa,modifica,ostacoli,spingi,nuova,passo,assi,giriRuota:rapporto,rapporto,coppia,get VIT(){return VIT},get HUB(){return HUB},get WX(){return WX},get WZ(){return WZ},get xc(){return VIT.L/2-lf}};
 if(typeof module!=='undefined') module.exports=Fisica; else self.Fisica=Fisica;
 }

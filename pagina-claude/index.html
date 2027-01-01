@@ -72,7 +72,7 @@ h1{font-size:clamp(34px,5cqw,48px);line-height:1;font-weight:800}.nota{color:var
    <button id="b-assetto" aria-expanded="false" aria-controls="assetto"><span id="as-t">4H</span><small id="as-n">Trazione e blocchi</small></button>
    <div id="assetto" hidden><div id="leve" role="group" aria-label="Trazione"><button data-t="2H">2H</button><button data-t="4H">4H</button><button data-t="4L">4L</button></div>
    <div id="blocchi" role="group" aria-label="Blocco dei differenziali"><span>Blocchi</span><button id="b-bd" aria-pressed="false">Davanti</button><button id="b-bc" aria-pressed="true">Centrale</button><button id="b-bp" aria-pressed="false">Dietro</button></div>
-   <div id="aux"><button id="b-gomme">1,8 bar</button><button id="b-tiro" aria-pressed="false">Verricello</button></div></div></div>
+   <div id="aux"><button id="b-gomme">1,8 bar</button><button id="b-catene" aria-pressed="false" hidden>Catene</button><button id="b-tiro" aria-pressed="false">Verricello</button></div></div></div>
   <div id="spie" hidden></div>
   <div id="punti" hidden aria-hidden="true"></div>
   <div id="azioni" role="group" aria-label="Mezzi e carrello"></div>
@@ -91,6 +91,7 @@ h1{font-size:clamp(34px,5cqw,48px);line-height:1;font-weight:800}.nota{color:var
   <div class="due"><div class="fila scelte" id="auto" role="group" aria-label="Auto"></div>
   <p class="nota" id="scheda"></p>
   <div class="fila scelte" id="kit" role="group" aria-label="Allestimento" hidden></div>
+  <div class="fila scelte" id="suole" role="group" aria-label="Gomme" hidden><button data-g="0">Gomme normali</button><button data-g="1">Gomme da neve</button></div>
   <div class="fila scelte" id="partenze" role="group" aria-label="Partenza"></div>
   <div class="fila" id="tinte" role="group" aria-label="Colore"></div>
   <div class="fila scelte" id="cambio" role="group" aria-label="Cambio"><button data-c="auto">Marce automatiche</button><button data-c="man">Marce a mano</button><button id="m-danni" aria-pressed="true">Danni attivi</button><button id="m-tempo">Tempo variabile</button><button id="m-solchi">Rimetti a posto il terreno</button></div></div>
