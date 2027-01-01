@@ -1,4 +1,4 @@
-// Come si guida: discese a pedali lasciati, cambi in salita, frenate, buche, rilascio in curva. V=vitara|panda|toyota|patrol|transit|jimny|panda2|crawler|camion|cassonato
+// Come si guida: discese a pedali lasciati, cambi in salita, frenate, buche, rilascio in curva. V=vitara|panda|toyota|patrol|transit|jimny|panda2|niva|cinquecento|impreza|unimog|crawler|camion|cassonato
 const D=__dirname+'/../',fs=require('fs');Object.assign(globalThis,require(D+'terreno.js'));const F=require(D+'fisica.js');const g=9.81,K=process.env.V||'vitara';
 const piano=(px=0,p=[0,0,0,0,1],f=null)=>({acqua:-1e9,quota:(x,z)=>x*px+(f?f(x,z):0),suolo:(x,z)=>x*px+(f?f(x,z):0),pesi:(x,z,o)=>{for(let i=0;i<5;i++)o[i]=p[i];return o},ostacoli:(x,z,r,o)=>(o.length=0,o),inMuro:()=>null});
 const C=o=>({gas:0,freno:0,sterzo:0,mano:false,...o}),n=(v,k=1)=>(+v).toFixed(k),run=(S,T,s,c)=>{for(let i=0;i<Math.round(s*120);i++)F.passo(S,typeof c==='function'?c(S,i/120):c,T,1/120);return S};

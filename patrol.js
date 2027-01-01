@@ -21,6 +21,16 @@ function banco(O,mM,mT,mGo,mCe){
 function materiali(O,col,cer){ const {std,fango}=O,m={C:fango(std(col,.36,.3)),G:fango(std('#2b2e31',.8,.1)),N:std('#0d0e10',.7,.1),V:std('#0c1216',.08,.6,{envMapIntensity:1.5}),M:std('#b9bdc1',.34,.85),Go:fango(std('#17181a',.95,0)),F:std('#eef2f2',.12,.4,{emissive:'#fff2cf',emissiveIntensity:.35}),A:std('#e2721a',.35,.1),R:std('#8e0f12',.35,.1,{emissive:'#ff1408',emissiveIntensity:.15}),T:fango(std('#1b1c1e',.6,.45)),B:std('#e8e8e2',.5,.1,{emissive:'#ffffff',emissiveIntensity:0}),Ce:fango(std(cer,.4,.6))}; m.Ce.side=THREE.DoubleSide; return m; }
 const due=f=>{ f(1); f(-1); }, fuoriZ=(g,f)=>{ const p=g.attributes.position; for(let i=0;i<p.count;i++) p.setZ(i,p.getZ(i)*f(p.getX(i),p.getY(i))); g.computeVertexNormals(); return g; };
 
+// Monta ruote e sospensioni di un mezzo di qualunque tipo e restituisce la funzione che le muove. ponti: [davanti, dietro] gruppi rigidi o null se le ruote sono indipendenti; su: di quanto il ponte sta sopra il centro ruota (portale)
+function gambe(O,m,B,V,A,{ruota,ponti=[null,null],su=0,mz=.44,mx=[0,0],alto=.62,yc=.3,zc=.16,molle=[1,1]}){
+  const {S,agg,V3}=O,giu=V3(0,1,0),d=V3(0,0,0),pe=V.m*9.81/2,riposo=[V.R-pe*V.ant/V.kt,V.R-pe*(1-V.ant)/V.kt];
+  const mol=[A,-A].map((x,k)=>[-1,1].map(s=>molle[k]?B.molla(x+mx[k],s*mz):null)),semi=ponti.map(p=>p?null:[-1,1].map(()=>{ const g=new THREE.CylinderGeometry(.022,.022,1,8); g.translate(0,.5,0); return agg(g,m.T); }));
+  const ruote=[0,1,2,3].map(i=>{ const p=new THREE.Group(),l=i%2?1:-1,w=ruota(l); p.add(w); p.position.set(i<2?A:-A,riposo[i>>1],l*V.c/2); S.add(p); return {p,w}; });
+  return {ruote,posa(r,sa){ for(let k=0;k<2;k++){ const s=riposo[k]+r[k*2].c,e=riposo[k]+r[k*2+1].c,a=Math.atan2(e-s,V.c),x=k?-A:A,p=ponti[k]; if(p){ p.position.set(x,(s+e)/2+su*Math.cos(a),su*Math.sin(a)); p.rotation.x=-a; }
+    for(let j=0;j<2;j++){ const o=ruote[k*2+j],l=j?1:-1,y=j?e:s; o.p.position.y=y; o.p.rotation.set(p?-a:(y-riposo[k])*-l*.12,k?0:-sa[j],0); o.w.rotation.z=-r[k*2+j].giro; if(semi[k]){ const q=semi[k][j]; q.position.set(x,yc,l*zc); d.set(0,y-yc,l*(V.c/2-.06-zc)); q.scale.y=d.length(); q.quaternion.setFromUnitVectors(giu,d.normalize()); } const q=mol[k][j]; if(q){ const b=(p?(s+e)/2+l*Math.tan(a)*mz+su:y+(yc-y)*.35)+.04; q.position.y=b; q.scale.y=Math.max(.08,alto-b); } } } }}; }
+// linea morbida fra pochi punti: [x,y] -> n punti per tratto
+const curva=(P,n=5)=>{ const R=[]; for(let i=0;i<P.length-1;i++){ const a=P[Math.max(0,i-1)],b=P[i],c=P[i+1],d=P[Math.min(P.length-1,i+2)]; for(let j=0;j<n;j++){ const t=j/n,f=q=>.5*(2*b[q]+(c[q]-a[q])*t+(2*a[q]-5*b[q]+4*c[q]-d[q])*t*t+(3*b[q]-a[q]-3*c[q]+d[q])*t*t*t); R.push([f(0),f(1)]); } } R.push(P[P.length-1]); return R; };
+
 function creaPatrol(tinta,env){
   const O=officina(env,1.2,.5),{G,S,sporco,agg,cubo,estr,colora}=O,VP=Fisica.AUTO.patrol,A=1.2,m=materiali(O,TINTE[tinta]||TINTE.blu,'#c9ccce'),{compatta,tubo,scritta,targa,ruote:fai,passaruota,ponte,molla}=banco(O,m.M,m.T,m.Go,m.Ce),mAr=O.fango(O.std('#8f9497',.5,.45));
   const Y=.47,r=.49,su=y=>Math.asin((y-Y)/r),arco=x=>[[x-r*Math.cos(su(.58)),.58],[x,Y,r,Math.PI-su(.58),su(.58),true]],piega=g=>fuoriZ(g,(x,y)=>1-(y>1.2?(y-1.2)*.17:0)-(x>.82?(x-.82)*.07:0)-(x<-1.9?(-1.9-x)*.08:0));
@@ -56,5 +66,5 @@ function creaPatrol(tinta,env){
   return {G,S,ruote,sporco,tinta:colora(m.C),stop:v=>m.R.emissiveIntensity=v?2.4:.15,retro:v=>m.B.emissiveIntensity=v?1.6:0,
     posa(r,sa){ for(let k=0;k<2;k++){ const s=riposo[k]+r[k*2].c,d=riposo[k]+r[k*2+1].c,a=Math.atan2(d-s,VP.c),p=ponti[k]; p.position.set(k?-A:A,(s+d)/2,0); p.rotation.x=-a; for(let j=0;j<2;j++){ const o=ruote[k*2+j],y=(s+d)/2+(j?1:-1)*Math.tan(a)*.5,q=molle[k][j]; o.p.position.y=j?d:s; o.p.rotation.x=-a; o.p.rotation.y=k?0:-sa[j]; o.w.rotation.z=-r[k*2+j].giro; q.position.y=y+.05; q.scale.y=Math.max(.12,.78-y); if(k&&soff[j]){ soff[j].position.y=y+.06; soff[j].scale.y=Math.max(.1,.7-y); } } } } };
 }
-Object.assign(self,{creaPatrol,bancoModelli:{banco,materiali,due,fuoriZ}});
+Object.assign(self,{creaPatrol,bancoModelli:{banco,materiali,due,fuoriZ,gambe,curva}});
 }
