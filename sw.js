@@ -1,13 +1,13 @@
 // Tiene il gioco sul telefono e lo aggiorna. File creato da strumenti/prepara.js: non modificarlo a mano.
 'use strict';
-const VERSIONE='5b359fbd09', FILE={
+const VERSIONE='6af7fa122a', FILE={
  "index.html": "fd1861231e58b44c",
  "app.js": "410b9d2422af75fd",
  "three.min.js": "170c6789f43217c9",
  "manifest.webmanifest": "23f70f2dc999d404",
  "terreno.js": "dfa4b7c53e5705e9",
  "solchi.js": "86815251725ed66d",
- "fisica.js": "ff1f5be2a4fc8412",
+ "fisica.js": "a5fb7ce46d275393",
  "verricello.js": "ef1403b1dbc4861f",
  "danni.js": "c6ac20346f4ea83e",
  "cantiere.js": "dd31619d6562a2e2",
@@ -24,13 +24,13 @@ const VERSIONE='5b359fbd09', FILE={
  "jimny.js": "9627a256350ec7ed",
  "niva.js": "21f6f0c9be3cd810",
  "cinquecento.js": "e72a15489536c22d",
- "impreza.js": "bc3d1add425484f6",
+ "impreza.js": "ae97562827384d58",
  "unimog.js": "ee1627215773ca81",
  "panda.js": "673011608d930d40",
  "carrello.js": "2bc101b57886d16c",
- "carriera.js": "fc38c7eee82dc27d",
- "ufficio.js": "88a53c1b589addba",
- "gioco.js": "8ac36020fcd7a1de",
+ "carriera.js": "236ca5038214c9ec",
+ "ufficio.js": "27ce80d61ed07181",
+ "gioco.js": "d125492a318b8082",
  "zona.json": "96d077426ca8c48c",
  "suoli.jpg": "b570f8c5b8c21aba",
  "rilievi.jpg": "edeec4cf80a3e672",

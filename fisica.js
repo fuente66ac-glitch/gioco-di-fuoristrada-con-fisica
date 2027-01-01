@@ -73,7 +73,7 @@ const PATROL={ m:2290, L:2.4, ant:.54, h:.76, c:1.565, I:[790,3350,3000], blocch
   punti:[[2.135,.54,-.8],[2.135,.54,.8],[2.185,.6,0],[2.155,1.1,-.4],[2.155,1.1,.4],[1.915,1.1,-.78],[1.915,1.1,.78],[-2.375,.55,-.8],[-2.375,.55,.8],[-2.415,.58,0],[-2.595,1.05,.26],[.62,.48,-.9],[.62,.48,.9],[-.62,.48,-.9],[-.62,.48,.9],[.396,.42,0],[-.225,.42,.1],[1.2,.24,.22,0],[1.2,.32,-.42,0],[-1.2,.235,.05,1],[-1.2,.32,-.45,1],[-1.2,.32,.45,1],[.165,1.87,-.7],[.165,1.87,.7],[-1.915,1.87,-.7],[-1.915,1.87,.7],[-.675,1.93,-.66],[-.675,1.93,.66],[.615,1.2,-.84],[.615,1.2,.84],[-2.215,1.2,-.82],[-2.215,1.2,.82]] };
 // Ford Transit di ultima generazione a trazione integrale, furgone a passo medio col tetto basso, 2.0 EcoBlue: 125 kW a 3500 giri, 390 Nm da 1750 a 2500, sei marce, ruote indipendenti davanti, ponte rigido su balestre dietro. Niente ridotte né blocchi.
 // Motore, cambio, rapporto al ponte e passo dalle schede; peso con pilota, carreggiata, molle e baricentro stimati. giunto: la spinta va dietro, una frizione ne passa davanti fino a tanti Nm alle ruote.
-const TRANSIT={ m:2230, L:3.3, ant:.575, h:.77, c:1.737, I:[880,5000,4600], senzaRidotte:true, senzaBlocchi:true, giunto:2900,
+const TRANSIT={ senzaArgano:true, m:2230, L:3.3, ant:.575, h:.77, c:1.737, I:[880,5000,4600], senzaRidotte:true, senzaBlocchi:true, giunto:2900,
   R:.356, Iw:1.75, mw:46, kt:275000, ct:1500,
   kS:[33000,39000], rollio:[2,1.15], cB:[2100,2200], cR:[3900,3800], su:[.085,.115], giu:[-.095,-.12],
   cop:[[0,110],[900,205],[1300,310],[1750,390],[2500,390],[3000,371],[3500,341],[4000,255],[4400,90]], limite:4300, turbo:.3, J:.27, eff:.87,
@@ -91,7 +91,7 @@ const JIMNY={ m:1165, L:2.25, ant:.54, h:.68, c:1.4, I:[340,1520,1290], blocchi:
   cerchio:.1, taglia:21000, tallone:false, disco:[3000,14], rigido:[1,1], rollo:[.38,.42], bracci:[.05,.08], dif:[7,.06], fren:[[5400,10,3.3,340,630],[4600,9,2,250,520]], aspira:[1.2,.92], telaio:270000, guida:[13000,.05], alberi:[44000,.03], secco:[90,140], devia:.05, alb:4200,
   punti:[[1.74,.47,-.68],[1.74,.47,.68],[1.79,.53,0],[-1.7,.51,-.68],[-1.7,.51,.68],[-1.74,.55,0],[-1.92,1,0],[.5,.42,-.74],[.5,.42,.74],[-.5,.42,-.74],[-.5,.42,.74],[.35,.37,0],[-.12,.355,.06],[1.125,.215,.2,0],[-1.125,.21,.05,1],[.27,1.69,-.66],[.27,1.69,.66],[-1.62,1.69,-.66],[-1.62,1.69,.66],[1.62,1.04,-.66],[1.62,1.04,.66],[.6,1.08,-.74],[.6,1.08,.74],[-1.66,1.08,-.72],[-1.66,1.08,.72]] };
 // Fiat Panda 1000 del 1986 a due ruote motrici: 999 cc, 45 CV, 80 Nm, 674 kg a vuoto più chi guida. Scala del cambio come la 4x4 e ponte lungo: stimati
-const PANDA2={ ...PANDA, m:750, L:2.17, ant:.63, h:.52, I:[185,790,700], duePer:true,
+const PANDA2={ ...PANDA, senzaArgano:true, m:750, L:2.17, ant:.63, h:.52, I:[185,790,700], duePer:true,
   R:.268, Iw:.52, mw:20, kt:155000, kS:[18500,15000], rollio:[1.7,.6], cB:[900,700], cR:[1600,1300], su:[.08,.105], giu:[-.085,-.115],
   cop:[[0,38],[900,58],[1800,73],[2750,80],[3500,78],[4300,72],[5250,61],[5900,48],[6500,25]], limite:6200, mar:[3.909,2.055,1.342,.964,.831], fin:3.733, CxA:.72,
   bar:[2,1.1], presa:[.97,.98,1.01,.84,1.02], N0:1900, orma:.12, schiaccia:.12, ing:[1.68,.74,.14], frizione:[180,185,120,70],
@@ -108,7 +108,7 @@ const NIVA={ m:1285, L:2.2, ant:.58, h:.63, c:1.42, I:[370,1650,1420], blocchi:0
   punti:[[1.78,.42,-.7],[1.78,.42,.7],[1.84,.48,0],[-1.84,.46,-.7],[-1.84,.46,.7],[-1.9,.5,0],[.45,.32,-.72],[.45,.32,.72],[-.45,.33,-.72],[-.45,.33,.72],[1.05,.27,.05],[.1,.3,0],[-1.1,.22,.03,1],[.3,1.62,-.52],[.3,1.62,.52],[-1.35,1.6,-.52],[-1.35,1.6,.52],[1.74,.9,-.68],[1.74,.9,.68],[.7,1,-.74],[.7,1,.74],[-1.84,.95,-.68],[-1.84,.95,.68]] };
 // Fiat 500 F del 1965: bicilindrico ad aria dietro, 499 cc, 18 CV, 30 Nm, 520 kg a vuoto, quattro marce, trazione posteriore, ruote da 12 pollici.
 // Motore, peso, passo, cambio e ponte dalla scheda Fiat; carreggiate, baricentro e molle stimati. Senza acqua nel motore il radiatore non c'è
-const CINQUECENTO={ m:595, L:1.84, ant:.42, h:.5, c:1.128, I:[130,560,500], duePer:true, senzaRidotte:true, senzaBlocchi:true, adAria:true,
+const CINQUECENTO={ senzaArgano:true, m:595, L:1.84, ant:.42, h:.5, c:1.128, I:[130,560,500], duePer:true, senzaRidotte:true, senzaBlocchi:true, adAria:true,
   R:.255, Iw:.3, mw:15, kt:120000, ct:560,
   kS:[11500,13500], rollio:[3.2,.35], cB:[500,640], cR:[950,1200], su:[.075,.085], giu:[-.075,-.09],
   cop:[[0,12],[900,20],[1800,27],[3000,30.4],[3500,30],[4600,27.5],[5200,22],[5700,9]], limite:5300, J:.05, eff:.87,
@@ -118,7 +118,7 @@ const CINQUECENTO={ m:595, L:1.84, ant:.42, h:.5, c:1.128, I:[130,560,500], dueP
   punti:[[1.38,.3,-.5],[1.38,.3,.5],[1.46,.34,0],[-1.38,.3,-.5],[-1.38,.3,.5],[-1.46,.34,0],[.4,.17,-.55],[.4,.17,.55],[-.45,.17,-.55],[-.45,.17,.55],[.95,.17,0],[0,.16,0],[-1.15,.15,0],[.1,1.3,-.42],[.1,1.3,.42],[-.7,1.28,-.42],[-.7,1.28,.42],[1.3,.68,-.5],[1.3,.68,.5],[.5,.82,-.6],[.5,.82,.6],[-1.3,.75,-.52],[-1.3,.75,.52]] };
 // Subaru Impreza GT Turbo del 1999: boxer 2.0 da 218 CV e 290 Nm, integrale permanente con giunto viscoso da 4 kgm sul differenziale centrale, quattro ruote indipendenti.
 // Motore, cambio, ponte e giunto dalle schede; peso della berlina con pilota, carreggiata, baricentro e molle stimati
-const IMPREZA={ m:1320, L:2.52, ant:.59, h:.52, c:1.465, I:[410,2050,1850], sempre:true, senzaRidotte:true, senzaBlocchi:true, centro:[15,63],
+const IMPREZA={ senzaArgano:true, m:1320, L:2.52, ant:.59, h:.52, c:1.465, I:[410,2050,1850], sempre:true, senzaRidotte:true, senzaBlocchi:true, centro:[15,63],
   R:.308, Iw:.95, mw:32, kt:230000, ct:1100,
   kS:[32000,28000], rollio:[1.8,1.6], cB:[2100,1900], cR:[3700,3300], su:[.085,.095], giu:[-.085,-.095],
   cop:[[0,105],[1000,150],[2000,205],[3000,265],[4000,290],[5000,284],[5600,273],[6400,235],[7100,150]], limite:6900, turbo:.35, J:.15, eff:.85,

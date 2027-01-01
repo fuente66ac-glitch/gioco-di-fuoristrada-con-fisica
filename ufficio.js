@@ -46,7 +46,7 @@ function creaUfficio(g,C){
     if(k===g.mac){ if(g.S.traino) g.stacca(); g.metti(...p,a); return; } g.riposa(k,p[0],p[1],a); }
   function accetta(i,chi){ const o=C.offerte?.[i],k=g.mac; if(!o||C.lavoro||!aGarage())return; const L={...o,chi,danni:0,costo0:daRiparare()};
     if(L.tipo==='consegna'){ if(!CARICO[k]||!posseduto(k)) return dice('Per le consegne sali su un mezzo col posto per la merce.'); L.k=k; L.molt=CARICO[k].m; L.merce=1; }
-    if(L.tipo==='recupero'&&['panda','panda2','cinquecento','draga'].includes(k)) return dice('Per i recuperi sali su un mezzo più pesante.'); if(L.tipo==='trasporto'&&!Fisica.AUTO[k].traino) return dice('Per i trasporti sali su un mezzo col gancio di traino.');
+    if(L.tipo==='recupero'&&(Fisica.AUTO[k].senzaArgano||k==='panda'||k==='draga')) return dice('Per i recuperi serve un mezzo pesante col verricello.'); if(L.tipo==='trasporto'&&!Fisica.AUTO[k].traino) return dice('Per i trasporti sali su un mezzo col gancio di traino.');
     if(L.tipo==='prova') L.k=posseduto('crawler')&&!((C.mod.patrol||[]).includes('kitcr')&&k==='patrol')?'crawler':'patrol';
     if(L.tipo==='prova'&&!pronto(L.k)||L.tipo==='scavo'&&!pronto('draga')||L.tipo==='terra'&&!pronto('cassonato')) return; if(L.tipo==='terra'||L.tipo==='scavo') L.fatti=0;
     C.lavoro=L; C.casa=false; C.offerte=null; if(L.cli) g.crea(L.cli,L.da.x,L.da.z,L.da.ang,{t:'4H',p:9}); if(L.tipo==='consegna') adatta(k);
