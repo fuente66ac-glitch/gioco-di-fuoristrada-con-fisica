@@ -14,6 +14,8 @@ const MODIFICHE={
  scudo:{nome:'Protezioni sotto',nota:'Sterzo più difficile da piegare e botte meno care; pesa un po’.',p:{panda:300,vitara:450,toyota:700,patrol:650,transit:700,crawler:700,cassonato:1500,camion:1500}},
  presa:{nome:'Presa d’aria alta',nota:'Guadi più profondi e filtro che dura il doppio.',p:{panda:300,vitara:450,patrol:500}},
  motore:{nome:'Motore potenziato',nota:'Il 22% di coppia in più, ma l’olio dura meno.',p:{panda:1000,vitara:1500,toyota:2200,patrol:1900,transit:2100,crawler:2200,cassonato:4000,camion:4000}},
+ kitcr:{kit:true,ha:['assetto','blocchi'],nome:'Allestimento crawler',nota:'Molle lunghe e morbide, barre antirollio staccate, gomme da 35 pollici, ridotte più corte e blocco anche davanti: le ruote scendono a cercare il terreno. Su strada è lento e si corica, col carrello molleggia. Prende il posto dell’assetto rialzato. Apre le prove della zona crawler.',p:{patrol:3200}},
+ kittr:{kit:true,ha:['gancio'],nome:'Allestimento da traino',nota:'Gancio compreso, molle rinforzate con soffietti ad aria dietro, rapporti al ponte più corti, motore che spinge di più in basso, freni e frizione maggiorati. Fuori strada le ruote si allungano meno.',p:{patrol:2600}},
  benna:{nome:'Benna grande',nota:'Da 0,5 a 0,75 m³, un po’ più lenta.',p:{draga:3000}}};
 const copia=o=>JSON.parse(JSON.stringify(o)), STOCK=copia(Fisica.AUTO), ALZA={panda:.04,vitara:.05,toyota:.06,patrol:.06,transit:.05,camion:.07}, BENNA=copia(Cantiere.B);
 STOCK.vitara.blocchi=0; STOCK.toyota.blocchi=0; // di serie la Vitara ha l'autobloccante dietro, il Toyota niente
@@ -21,17 +23,23 @@ for(const k of ['panda','vitara','patrol','transit','cassonato','camion']) STOCK
 STOCK.panda.traino0=[-1.86,.42];
 // dove sta il carico (dal centro del passo, da terra) e quanto ne porta ogni mezzo, kg; m: quanto rende in più
 const CARICO={panda:{x:-.72,y:.72,kg:100,m:1},vitara:{x:-.85,y:.85,kg:170,m:1.1},crawler:{x:-1.2,y:1.15,kg:250,m:1.15},toyota:{x:-1.75,y:1.1,kg:650,m:1.5},patrol:{x:-1.3,y:1.05,kg:350,m:1.25},transit:{x:-1,y:1.05,kg:1000,m:1.9},camion:{x:-1.1,y:1.7,kg:2000,m:2.2}};
+// I due allestimenti del Patrol: uno alla volta, sulla base di serie
+const KIT={
+ kitcr(o){ const dR=.053,L=.035; o.alza=dR+L; o.R+=dR; o.h+=dR+L; o.m+=130; o.Iw=4.8; o.mw=108; o.c=1.72; o.kt=215000; o.N0=6400; o.orma=.23; o.schiaccia=.21; o.largo=.75; o.cerchio=.15; o.taglia=36000; o.tallone=true; o.massi=true; o.bar=[1.6,.5]; o.presa=[1.05,1.02,1.1,1.22,.9];
+  o.kS=[18500,18500]; o.rollio=[1.15,.95]; o.cB=[1900,1850]; o.cR=[3100,2950]; o.su=[.14,.15]; o.giu=[-.29,-.31]; o.rid=4; o.blocchi=3; o.sterzo=.61; o.CxA=1.6; o.tenuta=7.4; o.alberi=[135000,.025]; o.alb=9000; o.frizione[0]*=1.1; o.telaio=220000; o.aspira=[o.aspira[0],o.aspira[1]+o.alza];
+  o.punti=o.punti.map(p=>p.length>3?[p[0],p[1]+dR,...p.slice(2)]:[p[0],p[1]+o.alza,p[2]]); if(o.traino) o.traino[1]+=o.alza*.45; },
+ kittr(o,b){ o.m+=70; o.ant-=.008; o.traino=[...b.traino0]; o.kS=[30500,44000]; o.rollio=[1.7,1.15]; o.cB=[2300,2700]; o.cR=[4100,4700]; o.su=[.1,.12]; o.giu=[-.135,-.15]; o.cop=o.cop.map(([g,c])=>[g,c*(g<800?1:g<=3000?1.16:g<=3600?1.08:1)]); o.fin=4.9; o.turbo=.25; o.frizione[0]*=1.35; o.disco=[11500,34]; o.frA*=1.12; o.frP*=1.3; o.fren=[[13500,20,6,420,720],[11500,18,5,400,700]]; o.guida=[27000,.05]; o.telaio=330000; o.presa=o.presa.map((v,i)=>v*[.99,1,1,.97,1.04][i]); o.tiro=46000; } };
 // Rimette un mezzo com'è di serie e ci monta le modifiche e il carico
 function applica(k,mod=[],kg=0){ const b=STOCK[k]; if(!b)return; const o=copia(b),ha=m=>mod.includes(m);
   if(k==='draga'){ const g=ha('benna'); Cantiere.B.cap=BENNA.cap*(g?1.5:1); Cantiere.B.giro=BENNA.giro*(g?.88:1); Cantiere.B.vel=BENNA.vel.map(v=>v.map(q=>q*(g?.88:1))); }
-  if(ha('gancio')&&b.traino0) o.traino=[...b.traino0];
+  if(ha('gancio')&&b.traino0) o.traino=[...b.traino0]; const kit=mod.find(m=>KIT[m]); if(kit){ KIT[kit](o,b); o.kit=kit; }
   if(ha('gomme')) o.presa=o.presa.map((v,i)=>v*[1.08,1.05,1.03,1.4,.9][i]);
   if(ha('blocchi')){ if(b.senzaBlocchi){ o.senzaBlocchi=false; o.blocchi=1; } else o.blocchi=3; }
   if(ha('motore')){ o.cop=o.cop.map(([g,c])=>[g,c*1.22]); o.frizione[0]*=1.12; }
-  if(ha('verricello')) o.tiro=(b.tiro||b.m*15.6)*1.6;
+  if(ha('verricello')) o.tiro=(o.tiro||b.m*15.6)*1.6;
   if(ha('scudo')){ o.scudo=true; o.m+=35*LISTINO[k].f; }
-  if(ha('presa')){ o.presaAlta=true; o.aspira=[b.aspira[0]-.75,Math.max(...b.punti.map(p=>p[1]))+.06]; }
-  if(ha('assetto')){ const L=o.alza=ALZA[k]; o.h+=L; o.giu=o.giu.map(v=>v-L*.6); o.kS=o.kS.map(v=>v*1.06); o.punti=o.punti.map(p=>p.length>3?p:[p[0],p[1]+L,p[2]]); o.aspira[1]+=L; if(o.traino) o.traino[1]+=L; }
+  if(ha('presa')){ o.presaAlta=true; o.aspira=[b.aspira[0]-.75,Math.max(...b.punti.map(p=>p[1]))+.06+(o.alza||0)]; }
+  if(ha('assetto')&&kit!=='kitcr'){ const L=o.alza=ALZA[k]; o.h+=L; o.giu=o.giu.map(v=>v-L*.6); o.kS=o.kS.map(v=>v*1.06); o.punti=o.punti.map(p=>p.length>3?p:[p[0],p[1]+L,p[2]]); o.aspira[1]+=L; if(o.traino) o.traino[1]+=L; }
   if(!o.cingoli) o.vuoto={m:o.m,ant:o.ant,h:o.h,frP:o.frP,I:[...o.I]};
   Fisica.modifica(k,o); const c=CARICO[k]; if(kg&&c){ const [dx,dy]=Fisica.pesa(k,kg,c.x,c.y+(o.alza||0),1,.9),V=Fisica.AUTO[k]; V.gancio=[V.gancio[0]-dx,V.gancio[1]-dy]; } }
 // auto dei clienti: di serie, senza gancio
@@ -77,7 +85,7 @@ function offerte(C,T,R,LUOGHI){ const rnd=sorte(C.fatti*7919+(C.seme||1)),L=[],h
   if(C.miei.some(k=>!['panda','draga'].includes(k))) for(let g=0,n=0;g<900&&n<2;g++){ const [q,d]=pesca(900,6000),p=fuori(T,R,q,rnd); if(!p)continue; n++; const k=CLIENTI[rnd()*(ha('toyota')||ha('patrol')||ha('camion')||ha('cassonato')?3:2)|0]; metti({tipo:'recupero',titolo:'Auto fuori strada',dove:nome(q.x,q.z),cli:'c_'+k,da:p,km:d/1000,paga:320+80*d/1000+p.pen*900+(k==='toyota'?250:0)}); }
   // trasporto: serve un mezzo col gancio e un carrello. Più pesa l'auto, più dolce deve essere la strada: tirano solo le ruote del mezzo davanti
   if(C.carri.length&&C.miei.some(k=>Fisica.AUTO[k].traino)) for(let n=0;n<2;n++){ const guasta=C.carri.includes('carrello2')&&rnd()<.6,k=CLIENTI[rnd()*(ha('toyota')||ha('patrol')||ha('camion')||ha('cassonato')?3:2)|0],gm=k==='toyota'?.2:.25,p=inStrada(T,R,()=>pesca(900,6500,gm),rnd); if(!p)continue; let b=null; if(rnd()<.6){ const D=R.da(p.x,p.z); for(let i=0;i<30&&!b;i++){ const [q]=pesca(900,6500,gm),o=D.get(q); if(o&&o.g<gm&&o.d>1500&&o.d<9000) b={x:q.x,z:q.z,d:o.d}; } } const g0=T.garage.punto(6,0),n1=b&&nome(b.x,b.z),km2=b?b.d:p.d; metti({tipo:'trasporto',titolo:guasta?'Auto guasta da portare via':'Auto da trasportare',dove:b?(/^v/.test(n1)?'officina '+n1:n1):'al garage',cli:'c_'+k,guasta,da:p,a:b?{x:b.x,z:b.z}:{x:g0[0],z:g0[1]},km:(p.d+km2)/1000,paga:Math.min(1600,(280+(p.d+km2)/1000*85)*(guasta?1.25:1))}); }
-  if(ha('crawler')){ const i=rnd()*PASSAGGI.length|0; for(const j of [i,(i+3+(rnd()*4|0))%PASSAGGI.length]){ const q=PASSAGGI[j]; metti({tipo:'prova',titolo:`Prova: ${q[0]}`,dove:`zona crawler, ${q[3]}`,pass:j,tmax:Math.round((q[2]*2/({facile:1.4,medio:.9,difficile:.55,estremo:.4}[q[3]])+15)/5)*5,km:0,paga:PROVE[q[3]]}); } }
+  if(ha('crawler')||ha('patrol')&&(C.mod.patrol||[]).includes('kitcr')){ const i=rnd()*PASSAGGI.length|0; for(const j of [i,(i+3+(rnd()*4|0))%PASSAGGI.length]){ const q=PASSAGGI[j]; metti({tipo:'prova',titolo:`Prova: ${q[0]}`,dove:`zona crawler, ${q[3]}`,pass:j,tmax:Math.round((q[2]*2/({facile:1.4,medio:.9,difficile:.55,estremo:.4}[q[3]])+15)/5)*5,km:0,paga:PROVE[q[3]]}); } }
   if(ha('cassonato')){ const c=cava(T,R,rnd,400,2500),s=c&&cava(T,R,rnd,900,5000); if(s){ const km=R.metri(R.da(c.x,c.z),s.x,s.z)/1000,mc=km<2&&rnd()<.6?12:6; if(km>.6&&km<5) metti({tipo:'terra',titolo:`Porta ${mc} m³ di terra`,dove:nome(s.x,s.z),mc,da:c,a:s,km,paga:Math.min(2500,mc*105+mc*km*28+(ha('draga')?mc*25:0))}); } }
   if(ha('draga')){ const s=cava(T,R,rnd,500,5000); if(s){ const mc=5+(rnd()*6|0); metti({tipo:'scavo',titolo:`Scavo di ${mc} m³`,dove:nome(s.x,s.z),mc,a:s,km:0,paga:mc*170}); } }
   return L; }
