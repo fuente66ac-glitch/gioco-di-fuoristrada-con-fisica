@@ -3,6 +3,8 @@
 {
 // prezzo, tagliando, soccorso fino al garage, f: quanto costano i danni rispetto a un'auto media
 const LISTINO={panda:{prezzo:1200,tag:100,socc:100,f:.6},vitara:{prezzo:2500,tag:140,socc:150,f:1},toyota:{prezzo:6000,tag:240,socc:220,f:1.5},patrol:{prezzo:4200,tag:200,socc:200,f:1.4},transit:{prezzo:7000,tag:260,socc:260,f:1.7},crawler:{prezzo:8000,tag:280,socc:250,f:1.5},cassonato:{prezzo:12000,tag:480,socc:450,f:3},draga:{prezzo:15000,tag:600,socc:500,f:3},camion:{prezzo:20000,tag:500,socc:450,f:3}};
+// sono tutti mezzi usati: km già fatti quando li compri (ore di motore per l'escavatore)
+const KM={panda:148200,vitara:171500,toyota:212300,patrol:236800,transit:61400,crawler:189600,cassonato:298400,draga:6240,camion:324700};
 const CARRELLI={carrello:{prezzo:1500,nota:'Porta un’auto: ci si sale guidando dalle rampe.'},carrello2:{prezzo:2000,nota:'Come il giallo, e col suo verricello carica anche le auto guaste.'}};
 // modifiche: nome, cosa fa, prezzo per ogni mezzo che la può montare
 const MODIFICHE={
@@ -47,11 +49,13 @@ const CLIENTI=['panda','vitara','toyota']; for(const k of CLIENTI){ const o=copi
 
 // ---------- usura ----------
 const nuova=()=>({soldi:0,debito:0,miei:['panda'],carri:[],mod:{},usura:{},lavoro:null,offerte:null,fatti:0,guadagno:0,casa:false});
-const usura=(C,k)=>C.usura[k]||(C.usura[k]={olio:0,filtro:0,freni:0,friz:0,rotto:false,km:0});
+const usura=(C,k)=>C.usura[k]||(C.usura[k]={olio:0,filtro:0,freni:0,friz:0,rotto:false,km:0,ore:0});
+// quanto ti danno: il 70% del prezzo, un po' meno coi km fatti da te, più il 40% delle modifiche, meno quello che c'è da riparare
+function valore(C,k,rovinato){ const u=usura(C,k),L=LISTINO[k],M=[...(C.mod[k]||[]),...(C.smontati?.[k]||[])],usato=Math.min(.3,k==='draga'?(u.ore||0)/100:u.km/1500),pezzi=M.reduce((s,m)=>s+(MODIFICHE[m].p[k]||0),0)*.4,lavori=Math.max(rovinato?1:0,Math.min(1,Math.max(u.olio,u.filtro,u.freni,u.friz)))*L.tag+(u.rotto?motoreNuovo(k):0); return Math.max(Math.round(L.prezzo*.1/10)*10,Math.round((L.prezzo*.7*(1-usato)+pezzi-lavori)/10)*10); }
 // dt secondi di guida del mezzo k nello stato S; piste: polvere e fango sotto le ruote
-function consuma(C,k,S,c,dt){ const u=usura(C,k),V=Math.hypot(S.vx,S.vz),VI=Fisica.AUTO[k],mod=C.mod[k]||[],km=V*dt/1000; u.km+=km; if(VI.cingoli){ const l=Math.min(1,Math.abs(S.br?.vg||0)*2+(S.scavando?1:0)+V); if(!S.rotto){ u.olio+=dt*(.25+l)/2600; u.filtro+=dt*(.1+l)/3200; } return u; }
+function consuma(C,k,S,c,dt){ const u=usura(C,k),V=Math.hypot(S.vx,S.vz),VI=Fisica.AUTO[k],mod=C.mod[k]||[],km=V*dt/1000; u.km+=km; if(!S.spento&&!S.rotto) u.ore=(u.ore||0)+dt/3600; if(VI.cingoli){ const l=Math.min(1,Math.abs(S.br?.vg||0)*2+(S.scavando?1:0)+V); if(!S.rotto){ u.olio+=dt*(.25+l)/15600; u.filtro+=dt*(.1+l)/12800; } return u; }
   if(S.spento) return u; const giri=S.we*9.549/VI.limite,sforzo=c.gas*(.5+giri),carico=(VI.m+(S.traino?.m||0))/((VI.vuoto||VI).m||VI.m)-1; let sporco=0; for(const r of S.r) if(r.N>50) sporco+=(r.pol*.9+(r.fondo===3?1.6:0)+(r.acqua>.1?.8:0))/4;
-  u.olio+=(km/26+dt*.35/1500)*(.7+sforzo*.7+carico*.5+sporco*.15)*(mod.includes('motore')?1.3:1); u.filtro+=km/34*(.35+sporco*1.5)*(mod.includes('presa')?.5:1);
+  /* olio: sui duecento km guidando normale, sette o otto consegne lunghe tirando forte */ u.olio+=(km/300+dt*.35/22000)*(.7+sforzo*.7+carico*.5+sporco*.15)*(mod.includes('motore')?1.3:1); u.filtro+=km/136*(.35+sporco*1.5)*(mod.includes('presa')?.5:1);
   u.freni+=c.freno*V*dt/5200*(1+Math.max(0,Math.max(...S.Tf)-250)/150); if(S.tFr>140) u.friz=Math.min(1.6,u.friz+dt*(S.tFr-140)/52000); return u; }
 // effetti sul mezzo: 1 è il limite del tagliando
 function effetti(u,S){ const o=Math.max(0,u.olio-1); S.forza=(1-.4*Math.min(1,o/.5))*(1-.18*Math.min(1,Math.max(0,u.filtro-1)/.4)); S.pastiglie=1-.4*Math.min(1,Math.max(0,u.freni-1)/.4); S.disco=1-.4*Math.min(1,Math.max(0,u.friz-1)/.4); if(!u.rotto&&u.olio>=1.5){ u.rotto=true; return 'rotto'; } S.rotto=u.rotto; return ''; }
@@ -98,6 +102,6 @@ function inStrada(T,R,pesca,rnd){ for(let g=0;g<600;g++){ const [q,d]=pesca(); i
 function cava(T,R,rnd,a,b){ const N=[...R.casa].map(([n,o])=>[n,o.d,o.g]).filter(([n,d,g])=>n.c<3&&g<.28&&d>=a&&d<=b),pe=[]; for(let g=0;g<1500&&N.length;g++){ const [q,d]=N[rnd()*N.length|0],an=rnd()*6.283,D=11+rnd()*9,x=q.x+Math.cos(an)*D,z=q.z+Math.sin(an)*D; if(T.griglia2(T.P,x,z)>.13||R.scarto(x,z)<8.5||!sgombro(T,x,z,6)) continue; T.pesi(x,z,pe); if((pe[2]||0)+(pe[4]||0)+(pe[3]||0)>.25)continue; const h=T.suolo(x,z); let ok=Math.hypot(x-T.garage.x,z-T.garage.z)>60; for(let i=1;i<=6&&ok;i++){ const e=i/6,X=x+(q.x-x)*e,Z=z+(q.z-z)*e; if(Math.abs(T.suolo(X,Z)-h)>D*e*.17+.3||T.inMuro(X,Z,2)||T.ostacoli(X,Z,2.2).length) ok=false; } if(ok) return {x,z,ang:Math.atan2(q.z-z,q.x-x),d}; } return null; }
 // conto finale: {lordo, danni, netto, trattenuta}
 function conto(C,L){ const lordo=tondo(L.paga*(L.molt||1)*(L.qual??1)*(L.chi==='io'?1.3:1)),danni=L.chi==='io'?Math.round(L.danni||0):0,netto=lordo-danni-(L.spese||0),tr=Math.max(0,Math.min(C.debito,netto*.5|0)); return {lordo,danni,netto:netto-tr,tr}; }
-const Carriera={LISTINO,CARRELLI,MODIFICHE,CARICO,STOCK,applica,nuova,usura,consuma,effetti,motoreNuovo,Strade,offerte,conto,tondo};
+const Carriera={LISTINO,KM,valore,CARRELLI,MODIFICHE,CARICO,STOCK,applica,nuova,usura,consuma,effetti,motoreNuovo,Strade,offerte,conto,tondo};
 if(typeof module!=='undefined') module.exports=Carriera; else self.Carriera=Carriera;
 }
