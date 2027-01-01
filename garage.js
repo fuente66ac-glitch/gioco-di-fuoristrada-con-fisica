@@ -1,4 +1,4 @@
-// Il garage a Limonetto (Limone Piemonte): capannone aperto davanti con nove posti e piazzale asfaltato. Le misure stanno in T.garage: u va dal capannone verso la strada, v di lato.
+// Il garage a Limonetto (Limone Piemonte): capannone aperto davanti con undici posti e piazzale asfaltato. Le misure stanno in T.garage: u va dal capannone verso la strada, v di lato.
 'use strict';
 function creaGarage(T){ const g=T.garage,G=new THREE.Group(),su=new THREE.Group(),mat=(c,o={})=>new THREE.MeshLambertMaterial({color:c,...o}),mM=mat('#d9d3c4'),mT=mat('#8b3a2b'),mF=mat('#39424a'),mR=mat('#d8231f'),mS=mat('#6d7479'),W=g.w/2,D0=g.dietro,D1=g.davanti;
   G.position.set(g.x,g.h,g.z); G.rotation.y=-g.a; G.add(su);

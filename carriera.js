@@ -2,31 +2,31 @@
 'use strict';
 {
 // prezzo, tagliando, soccorso fino al garage, f: quanto costano i danni rispetto a un'auto media
-const LISTINO={panda:{prezzo:1200,tag:100,socc:100,f:.6},vitara:{prezzo:2500,tag:140,socc:150,f:1},toyota:{prezzo:6000,tag:240,socc:220,f:1.5},crawler:{prezzo:8000,tag:280,socc:250,f:1.5},cassonato:{prezzo:12000,tag:480,socc:450,f:3},draga:{prezzo:15000,tag:600,socc:500,f:3},camion:{prezzo:20000,tag:500,socc:450,f:3}};
+const LISTINO={panda:{prezzo:1200,tag:100,socc:100,f:.6},vitara:{prezzo:2500,tag:140,socc:150,f:1},toyota:{prezzo:6000,tag:240,socc:220,f:1.5},patrol:{prezzo:4200,tag:200,socc:200,f:1.4},transit:{prezzo:7000,tag:260,socc:260,f:1.7},crawler:{prezzo:8000,tag:280,socc:250,f:1.5},cassonato:{prezzo:12000,tag:480,socc:450,f:3},draga:{prezzo:15000,tag:600,socc:500,f:3},camion:{prezzo:20000,tag:500,socc:450,f:3}};
 const CARRELLI={carrello:{prezzo:1500,nota:'Porta un’auto: ci si sale guidando dalle rampe.'},carrello2:{prezzo:2000,nota:'Come il giallo, e col suo verricello carica anche le auto guaste.'}};
 // modifiche: nome, cosa fa, prezzo per ogni mezzo che la può montare
 const MODIFICHE={
- gancio:{nome:'Gancio di traino',nota:'Serve per i carrelli.',p:{panda:400,vitara:500,cassonato:1800,camion:1800}},
- gomme:{nome:'Gomme da fango',nota:'Più presa su fango e terra, meno su asfalto.',p:{panda:400,vitara:600,toyota:900,cassonato:2000,camion:2000}},
- assetto:{nome:'Assetto rialzato',nota:'Passa più alto e le ruote scendono di più; in curva piega di più.',p:{panda:600,vitara:900,toyota:1300,camion:2500}},
- blocchi:{nome:'Blocchi dei differenziali',nota:'Le ruote di un ponte girano unite: si passa anche con una ruota in aria.',p:{panda:800,vitara:1800,toyota:2200},di:{panda:'Blocco dietro',vitara:'Blocchi davanti e dietro',toyota:'Blocchi davanti e dietro'}},
- verricello:{nome:'Verricello potente',nota:'Tira il 60% in più.',p:{panda:500,vitara:700,toyota:1000,crawler:900,cassonato:2000,camion:2000}},
- scudo:{nome:'Protezioni sotto',nota:'Sterzo più difficile da piegare e botte meno care; pesa un po’.',p:{panda:300,vitara:450,toyota:700,crawler:700,cassonato:1500,camion:1500}},
- presa:{nome:'Presa d’aria alta',nota:'Guadi più profondi e filtro che dura il doppio.',p:{panda:300,vitara:450}},
- motore:{nome:'Motore potenziato',nota:'Il 22% di coppia in più, ma l’olio dura meno.',p:{panda:1000,vitara:1500,toyota:2200,crawler:2200,cassonato:4000,camion:4000}},
+ gancio:{nome:'Gancio di traino',nota:'Serve per i carrelli.',p:{panda:400,vitara:500,patrol:500,transit:700,cassonato:1800,camion:1800}},
+ gomme:{nome:'Gomme da fango',nota:'Più presa su fango e terra, meno su asfalto.',p:{panda:400,vitara:600,toyota:900,patrol:850,transit:900,cassonato:2000,camion:2000}},
+ assetto:{nome:'Assetto rialzato',nota:'Passa più alto e le ruote scendono di più; in curva piega di più.',p:{panda:600,vitara:900,toyota:1300,patrol:1200,transit:1500,camion:2500}},
+ blocchi:{nome:'Blocchi dei differenziali',nota:'Le ruote di un ponte girano unite: si passa anche con una ruota in aria.',p:{panda:800,vitara:1800,toyota:2200,patrol:1200,transit:1500},di:{panda:'Blocco dietro',transit:'Blocco dietro',patrol:'Blocco davanti',vitara:'Blocchi davanti e dietro',toyota:'Blocchi davanti e dietro'}},
+ verricello:{nome:'Verricello potente',nota:'Tira il 60% in più.',p:{panda:500,vitara:700,toyota:1000,patrol:950,transit:900,crawler:900,cassonato:2000,camion:2000}},
+ scudo:{nome:'Protezioni sotto',nota:'Sterzo più difficile da piegare e botte meno care; pesa un po’.',p:{panda:300,vitara:450,toyota:700,patrol:650,transit:700,crawler:700,cassonato:1500,camion:1500}},
+ presa:{nome:'Presa d’aria alta',nota:'Guadi più profondi e filtro che dura il doppio.',p:{panda:300,vitara:450,patrol:500}},
+ motore:{nome:'Motore potenziato',nota:'Il 22% di coppia in più, ma l’olio dura meno.',p:{panda:1000,vitara:1500,toyota:2200,patrol:1900,transit:2100,crawler:2200,cassonato:4000,camion:4000}},
  benna:{nome:'Benna grande',nota:'Da 0,5 a 0,75 m³, un po’ più lenta.',p:{draga:3000}}};
-const copia=o=>JSON.parse(JSON.stringify(o)), STOCK=copia(Fisica.AUTO), ALZA={panda:.04,vitara:.05,toyota:.06,camion:.07}, BENNA=copia(Cantiere.B);
+const copia=o=>JSON.parse(JSON.stringify(o)), STOCK=copia(Fisica.AUTO), ALZA={panda:.04,vitara:.05,toyota:.06,patrol:.06,transit:.05,camion:.07}, BENNA=copia(Cantiere.B);
 STOCK.vitara.blocchi=0; STOCK.toyota.blocchi=0; // di serie la Vitara ha l'autobloccante dietro, il Toyota niente
-for(const k of ['panda','vitara','cassonato','camion']) STOCK[k].traino0=STOCK[k].traino, delete STOCK[k].traino;
+for(const k of ['panda','vitara','patrol','transit','cassonato','camion']) STOCK[k].traino0=STOCK[k].traino, delete STOCK[k].traino;
 STOCK.panda.traino0=[-1.86,.42];
 // dove sta il carico (dal centro del passo, da terra) e quanto ne porta ogni mezzo, kg; m: quanto rende in più
-const CARICO={panda:{x:-.72,y:.72,kg:100,m:1},vitara:{x:-.85,y:.85,kg:170,m:1.1},crawler:{x:-1.2,y:1.15,kg:250,m:1.15},toyota:{x:-1.75,y:1.1,kg:650,m:1.5},camion:{x:-1.1,y:1.7,kg:2000,m:2.2}};
+const CARICO={panda:{x:-.72,y:.72,kg:100,m:1},vitara:{x:-.85,y:.85,kg:170,m:1.1},crawler:{x:-1.2,y:1.15,kg:250,m:1.15},toyota:{x:-1.75,y:1.1,kg:650,m:1.5},patrol:{x:-1.3,y:1.05,kg:350,m:1.25},transit:{x:-1,y:1.05,kg:1000,m:1.9},camion:{x:-1.1,y:1.7,kg:2000,m:2.2}};
 // Rimette un mezzo com'è di serie e ci monta le modifiche e il carico
 function applica(k,mod=[],kg=0){ const b=STOCK[k]; if(!b)return; const o=copia(b),ha=m=>mod.includes(m);
   if(k==='draga'){ const g=ha('benna'); Cantiere.B.cap=BENNA.cap*(g?1.5:1); Cantiere.B.giro=BENNA.giro*(g?.88:1); Cantiere.B.vel=BENNA.vel.map(v=>v.map(q=>q*(g?.88:1))); }
   if(ha('gancio')&&b.traino0) o.traino=[...b.traino0];
   if(ha('gomme')) o.presa=o.presa.map((v,i)=>v*[1.08,1.05,1.03,1.4,.9][i]);
-  if(ha('blocchi')){ if(k==='panda'){ o.senzaBlocchi=false; o.blocchi=1; } else o.blocchi=3; }
+  if(ha('blocchi')){ if(b.senzaBlocchi){ o.senzaBlocchi=false; o.blocchi=1; } else o.blocchi=3; }
   if(ha('motore')){ o.cop=o.cop.map(([g,c])=>[g,c*1.22]); o.frizione[0]*=1.12; }
   if(ha('verricello')) o.tiro=(b.tiro||b.m*15.6)*1.6;
   if(ha('scudo')){ o.scudo=true; o.m+=35*LISTINO[k].f; }
@@ -74,9 +74,9 @@ function offerte(C,T,R,LUOGHI){ const rnd=sorte(C.fatti*7919+(C.seme||1)),L=[],h
   const cons=(x,z,d,n,g)=>{ const [m,fr]=MERCI[rnd()*MERCI.length|0]; metti({tipo:'consegna',titolo:m,dove:n,a:{x,z},km:d/1000,fr,g,paga:Math.min(1400,90+110*d/1000+fr*25+(g>.3?80:0))}); };
   for(const [a,b] of [[900,2300],[2300,4600]]){ const [q,d,g]=pesca(a,b),n=nome(q.x,q.z); cons(q.x,q.z,d,/^v/.test(n)?'Casa '+n:n,g); } if(posti.length){ const [l,d,g]=posti[rnd()*posti.length|0],p=R.vicino(l[1],l[2]); cons(p.x,p.z,d,l[0],g); } { const [q,d,g]=pesca(4200,7000),n=nome(q.x,q.z); if(C.miei.length<2) cons(q.x,q.z,d,/^v/.test(n)?'Casa '+n:n,g); }
   // recupero: auto finita fuori strada, sotto o sopra, a portata di cavo
-  if(C.miei.some(k=>!['panda','draga'].includes(k))) for(let g=0,n=0;g<900&&n<2;g++){ const [q,d]=pesca(900,6000),p=fuori(T,R,q,rnd); if(!p)continue; n++; const k=CLIENTI[rnd()*(ha('toyota')||ha('camion')||ha('cassonato')?3:2)|0]; metti({tipo:'recupero',titolo:'Auto fuori strada',dove:nome(q.x,q.z),cli:'c_'+k,da:p,km:d/1000,paga:320+80*d/1000+p.pen*900+(k==='toyota'?250:0)}); }
+  if(C.miei.some(k=>!['panda','draga'].includes(k))) for(let g=0,n=0;g<900&&n<2;g++){ const [q,d]=pesca(900,6000),p=fuori(T,R,q,rnd); if(!p)continue; n++; const k=CLIENTI[rnd()*(ha('toyota')||ha('patrol')||ha('camion')||ha('cassonato')?3:2)|0]; metti({tipo:'recupero',titolo:'Auto fuori strada',dove:nome(q.x,q.z),cli:'c_'+k,da:p,km:d/1000,paga:320+80*d/1000+p.pen*900+(k==='toyota'?250:0)}); }
   // trasporto: serve un mezzo col gancio e un carrello. Più pesa l'auto, più dolce deve essere la strada: tirano solo le ruote del mezzo davanti
-  if(C.carri.length&&C.miei.some(k=>Fisica.AUTO[k].traino)) for(let n=0;n<2;n++){ const guasta=C.carri.includes('carrello2')&&rnd()<.6,k=CLIENTI[rnd()*(ha('toyota')||ha('camion')||ha('cassonato')?3:2)|0],gm=k==='toyota'?.2:.25,p=inStrada(T,R,()=>pesca(900,6500,gm),rnd); if(!p)continue; let b=null; if(rnd()<.6){ const D=R.da(p.x,p.z); for(let i=0;i<30&&!b;i++){ const [q]=pesca(900,6500,gm),o=D.get(q); if(o&&o.g<gm&&o.d>1500&&o.d<9000) b={x:q.x,z:q.z,d:o.d}; } } const g0=T.garage.punto(6,0),n1=b&&nome(b.x,b.z),km2=b?b.d:p.d; metti({tipo:'trasporto',titolo:guasta?'Auto guasta da portare via':'Auto da trasportare',dove:b?(/^v/.test(n1)?'officina '+n1:n1):'al garage',cli:'c_'+k,guasta,da:p,a:b?{x:b.x,z:b.z}:{x:g0[0],z:g0[1]},km:(p.d+km2)/1000,paga:Math.min(1600,(280+(p.d+km2)/1000*85)*(guasta?1.25:1))}); }
+  if(C.carri.length&&C.miei.some(k=>Fisica.AUTO[k].traino)) for(let n=0;n<2;n++){ const guasta=C.carri.includes('carrello2')&&rnd()<.6,k=CLIENTI[rnd()*(ha('toyota')||ha('patrol')||ha('camion')||ha('cassonato')?3:2)|0],gm=k==='toyota'?.2:.25,p=inStrada(T,R,()=>pesca(900,6500,gm),rnd); if(!p)continue; let b=null; if(rnd()<.6){ const D=R.da(p.x,p.z); for(let i=0;i<30&&!b;i++){ const [q]=pesca(900,6500,gm),o=D.get(q); if(o&&o.g<gm&&o.d>1500&&o.d<9000) b={x:q.x,z:q.z,d:o.d}; } } const g0=T.garage.punto(6,0),n1=b&&nome(b.x,b.z),km2=b?b.d:p.d; metti({tipo:'trasporto',titolo:guasta?'Auto guasta da portare via':'Auto da trasportare',dove:b?(/^v/.test(n1)?'officina '+n1:n1):'al garage',cli:'c_'+k,guasta,da:p,a:b?{x:b.x,z:b.z}:{x:g0[0],z:g0[1]},km:(p.d+km2)/1000,paga:Math.min(1600,(280+(p.d+km2)/1000*85)*(guasta?1.25:1))}); }
   if(ha('crawler')){ const i=rnd()*PASSAGGI.length|0; for(const j of [i,(i+3+(rnd()*4|0))%PASSAGGI.length]){ const q=PASSAGGI[j]; metti({tipo:'prova',titolo:`Prova: ${q[0]}`,dove:`zona crawler, ${q[3]}`,pass:j,tmax:Math.round((q[2]*2/({facile:1.4,medio:.9,difficile:.55,estremo:.4}[q[3]])+15)/5)*5,km:0,paga:PROVE[q[3]]}); } }
   if(ha('cassonato')){ const c=cava(T,R,rnd,400,2500),s=c&&cava(T,R,rnd,900,5000); if(s){ const km=R.metri(R.da(c.x,c.z),s.x,s.z)/1000,mc=km<2&&rnd()<.6?12:6; if(km>.6&&km<5) metti({tipo:'terra',titolo:`Porta ${mc} m³ di terra`,dove:nome(s.x,s.z),mc,da:c,a:s,km,paga:Math.min(2500,mc*105+mc*km*28+(ha('draga')?mc*25:0))}); } }
   if(ha('draga')){ const s=cava(T,R,rnd,500,5000); if(s){ const mc=5+(rnd()*6|0); metti({tipo:'scavo',titolo:`Scavo di ${mc} m³`,dove:nome(s.x,s.z),mc,a:s,km:0,paga:mc*170}); } }

@@ -61,7 +61,27 @@ const CASSONATO={ ...CAMION, m:8300, ant:.56, h:1.12, I:[5400,25000,22500], kS:[
   punti:[...CAMION.punti.slice(0,18),[3.2,2,-1.1],[3.2,2,1.1],[3,3.05,-1],[3,3.05,1],[1.55,3.05,-1],[1.55,3.05,1],[1.3,1.95,-1.2],[1.3,1.95,1.2],[-3.05,1.95,-1.2],[-3.05,1.95,1.2],[-3.05,1.05,-1],[-3.05,1.05,1]] };
 // Escavatore cingolato da 15 t: la sua dinamica sta in cantiere.js, qui solo le misure che servono al resto del gioco
 const DRAGA={ cingoli:true, senzaRidotte:true, senzaBlocchi:true, m:15500, L:2.9, ant:.5, h:1.05, c:1.99, I:[26000,48000,44000], R:.4, Iw:40, mw:100, kt:900000, ct:5000, kS:[1,1], cop:[[0,300],[2200,300]], limite:2100, mar:[1], rm:1, fin:1, rid:1, sterzo:.5, bar:[1,1], schiaccia:.2, orma:.25, frizione:[0,1,0,0], frA:0, frP:0, ing:[1.95,1.25,0], gancio:[1.9,-.4], massi:true, vmax:1.42, punti:[] };
-const AUTO={vitara:VITARA,crawler:CRAWLER,camion:CAMION,toyota:TOYOTA,panda:PANDA,cassonato:CASSONATO,draga:DRAGA};
+// Nissan Patrol GR II (Y61) a tre porte, passo corto, 3.0 Di ZD30: 116 kW a 3600 giri, 354 Nm a 2000, due ponti rigidi a molle, ridotte, blocco dietro di serie.
+// Motore, passo, carreggiate e peso dalle schede (la coppia cambia da una fonte all'altra); marce, riduttore, ponti, molle e baricentro stimati.
+const PATROL={ m:2290, L:2.4, ant:.54, h:.76, c:1.565, I:[790,3350,3000], blocchi:1,
+  R:.392, Iw:2.5, mw:80, kt:255000, ct:1500,
+  kS:[26000,27000], rollio:[1.6,.95], cB:[2000,2000], cR:[3600,3500], su:[.115,.135], giu:[-.16,-.19],
+  cop:[[0,95],[800,180],[1200,255],[1600,330],[2000,354],[2800,345],[3200,330],[3600,308],[4000,235],[4300,90]], limite:4250, turbo:.3, J:.34, eff:.83,
+  mar:[4.262,2.455,1.488,1,.85], rm:3.971, fin:4.375, rid:2.02, frA:4700, frP:2600, mano:3100, CxA:1.35, sterzo:.565, tenuta:8.2,
+  bar:[2.3,1.1], presa:[1.02,1.01,1.01,1.09,.98], N0:5600, largo:.93, orma:.2, schiaccia:.18, frizione:[720,110,260,48], attrito:2.2, ing:[2.36,.94,.25], gancio:[2.145,-.1], traino:[-2.575,.55], tiro:42000,
+  cerchio:.115, taglia:31000, tallone:false, disco:[7800,25], rigido:[1,1], rollo:[.43,.47], bracci:[.06,.08], dif:[14,.07], fren:[[9800,15,4.4,370,660],[8200,13,3.6,350,630]], aspira:[1.07,1.05], telaio:260000, guida:[22000,.06], alberi:[100000,.025], secco:[150,160], devia:.05, alb:7000,
+  punti:[[2.135,.54,-.8],[2.135,.54,.8],[2.185,.6,0],[2.155,1.1,-.4],[2.155,1.1,.4],[1.915,1.1,-.78],[1.915,1.1,.78],[-2.375,.55,-.8],[-2.375,.55,.8],[-2.415,.58,0],[-2.595,1.05,.26],[.62,.48,-.9],[.62,.48,.9],[-.62,.48,-.9],[-.62,.48,.9],[.396,.42,0],[-.225,.42,.1],[1.2,.24,.22,0],[1.2,.32,-.42,0],[-1.2,.235,.05,1],[-1.2,.32,-.45,1],[-1.2,.32,.45,1],[.165,1.87,-.7],[.165,1.87,.7],[-1.915,1.87,-.7],[-1.915,1.87,.7],[-.675,1.93,-.66],[-.675,1.93,.66],[.615,1.2,-.84],[.615,1.2,.84],[-2.215,1.2,-.82],[-2.215,1.2,.82]] };
+// Ford Transit di ultima generazione a trazione integrale, furgone a passo medio col tetto basso, 2.0 EcoBlue: 125 kW a 3500 giri, 390 Nm da 1750 a 2500, sei marce, ruote indipendenti davanti, ponte rigido su balestre dietro. Niente ridotte né blocchi.
+// Motore, cambio, rapporto al ponte e passo dalle schede; peso con pilota, carreggiata, molle e baricentro stimati. giunto: la spinta va dietro, una frizione ne passa davanti fino a tanti Nm alle ruote.
+const TRANSIT={ m:2230, L:3.3, ant:.575, h:.77, c:1.737, I:[880,5000,4600], senzaRidotte:true, senzaBlocchi:true, giunto:2900,
+  R:.356, Iw:1.75, mw:46, kt:275000, ct:1500,
+  kS:[33000,39000], rollio:[2,1.15], cB:[2100,2200], cR:[3900,3800], su:[.085,.115], giu:[-.095,-.12],
+  cop:[[0,110],[900,205],[1300,310],[1750,390],[2500,390],[3000,371],[3500,341],[4000,255],[4400,90]], limite:4300, turbo:.3, J:.27, eff:.87,
+  mar:[5.441,2.839,1.721,1.223,1,.794], rm:4.935, fin:3.15, rid:1, frA:4500, frP:2900, mano:3000, CxA:1.5, sterzo:.62, tenuta:8.8,
+  bar:[3.4,2], presa:[.95,.95,.97,.86,1], N0:6300, largo:1.08, orma:.16, schiaccia:.15, frizione:[640,110,250,55], attrito:1.5, ing:[2.84,1.03,.3], gancio:[2.72,-.36], traino:[-3,.5], tiro:38000,
+  cerchio:.1, taglia:26000, tallone:false, disco:[6400,23], rigido:[0,1], rollo:[.09,.42], bracci:[.04,.06], dif:[9,.06], fren:[[9400,15,4.4,360,650],[8000,13,3.5,350,630]], aspira:[1.9,1], telaio:330000, guida:[17000,.05], alberi:[70000,.03], secco:[130,300], devia:.05, alb:5000,
+  punti:[[2.62,.36,-.8],[2.62,.36,.8],[2.7,.42,0],[2.55,1,-.72],[2.55,1,.72],[-2.94,.43,-.94],[-2.94,.43,.94],[-2.96,.45,0],[1.05,.38,-.98],[1.05,.38,.98],[-1.05,.38,-.98],[-1.05,.38,.98],[1.7,.25,0],[.45,.33,.08],[-.5,.35,0],[-.3,.33,-.6],[-1.65,.205,0,1],[-1.65,.3,-.5,1],[-1.65,.3,.5,1],[1.95,1.3,-.9],[1.95,1.3,.9],[.95,2.05,-.86],[.95,2.05,.86],[.1,2.13,-.88],[.1,2.13,.88],[-2.72,2.12,-.88],[-2.72,2.12,.88],[-2.82,1.3,-.98],[-2.82,1.3,.98]] };
+const AUTO={vitara:VITARA,crawler:CRAWLER,camion:CAMION,toyota:TOYOTA,panda:PANDA,cassonato:CASSONATO,draga:DRAGA,patrol:PATROL,transit:TRANSIT};
 // Carico variabile: kg messi in x (dal centro del passo) e y (da terra) cambiano peso, baricentro e inerzie. Restituisce di quanto si sposta il baricentro.
 function pesa(nome,kg,x,y,lungo=4.3,largo=2.3){ const V=AUTO[nome],o=V.vuoto,x0=(o.ant-.5)*V.L,m=o.m+kg,X=(o.m*x0+kg*x)/m,Y=(o.m*o.h+kg*y)/m,vx=(V.ant-.5)*V.L,vy=V.h,r=o.m*kg/m,a=(x-x0)**2,b=(y-o.h)**2; V.m=m; V.ant=.5+X/V.L; V.h=Y; V.frP=o.frP+kg*.8; /* il correttore di frenata dà più pressione dietro col carico */ V.I=[o.I[0]+r*b+kg*largo*largo/12,o.I[1]+r*a+kg*(lungo*lungo+largo*largo)/12,o.I[2]+r*(a+b)+kg*lungo*lungo/12]; delete pronti[nome]; if(VIT===V) usa(nome); return [X-vx,Y-vy]; }
 // Coulomb: la terra si taglia quando la spinta supera c + p*tan(fi). La coesione c (kPa) conta quanto più larga è l'impronta: argilla e radici premiano le gomme sgonfie, la sabbia quasi per niente.
@@ -97,7 +117,7 @@ function cambio(S,c,DT){ // automatismo del cambio manuale: sceglie la marcia co
   if(VIT.salti){ const [a,b,d,e]=VIT.salti,g=Math.abs(v)/VIT.R*rapporto(S)*9.549; const cala=9.81*Math.max(0,S.f[1])*.45,dopo=m=>Math.max(0,Math.abs(v)-cala)/VIT.R*rapporto(S)*9.549*VIT.mar[m-1]/VIT.mar[S.mar-1]; /* in salita, col cambio in folle, il camion rallenta: si sale di marcia solo se poi il motore tira ancora */ if(S.mar<VIT.mar.length&&g>a+c.gas*c.gas*b&&!slitta&&S.ax>-.6&&!(c.freno>.1)&&(q=>q>750&&coppia(q)*.8*VIT.eff*rapporto(S)*VIT.mar[S.mar]/VIT.mar[S.mar-1]/VIT.R>1.2*VIT.m*9.81*Math.max(0,S.f[1]))(dopo(S.mar+1))){ S.mar++; S.folle=.38; S.attesa=.55; } else if(S.mar>1&&g<d+(c.freno>.1?0:c.gas*e)&&g*VIT.mar[S.mar-2]/VIT.mar[S.mar-1]<VIT.limite*.88){ S.mar--; while(S.mar>1&&cala>.5&&dopo(S.mar)<1250&&!(c.freno>.1)) S.mar--; S.folle=.3; S.attesa=c.gas>.5?1:.25; } return; }
   // in salita si cambia solo se nella marcia dopo il motore regge ancora il peso, tenendo conto della velocità persa in folle
   const tira=n=>{ const s=Math.max(0,S.f[1]*Math.sign(v)); if(s<.04)return true; const R_=rapporto(S)*VIT.mar[n-1]/VIT.mar[S.mar-1],q=Math.max(0,Math.abs(v)-9.81*s*.35)/VIT.R*R_*9.549; return q>1100*k&&coppia(q)*VIT.eff*.85*R_/VIT.R>1.08*(VIT.m+(S.traino?.m||0))*9.81*(s+.03); };
-  if(S.mar<5&&g>2500+c.gas*c.gas*2900&&!slitta&&(S.ax>-.4||g>5400)&&!(c.freno>.1)&&tira(S.mar+1)){ S.mar++; S.folle=.32; S.attesa=.7; }
+  if(S.mar<VIT.mar.length&&g>2500+c.gas*c.gas*2900&&!slitta&&(S.ax>-.4||g>5400)&&!(c.freno>.1)&&tira(S.mar+1)){ S.mar++; S.folle=.32; S.attesa=.7; }
   else if(S.mar>1&&g<(c.freno>.1||c.gas<.1?1350:1500+c.gas*1500)){ const p=v/VIT.R*VIT.mar[S.mar-2]*VIT.fin*(S.trazione==='4L'?VIT.rid:1)*9.549; if(p<5300*k){ S.mar--; S.folle=.28; S.attesa=c.gas>.5?1.6:.4; } } }
 // c: gas, freno, sterzo (rad alle ruote), mano, retro, marcia, tiro (il cavo di verricello.js)
 function passo(S,c,T,DT){
@@ -144,7 +164,7 @@ function passo(S,c,T,DT){
   const presaF=[0,1].map(a=>{ const [C,h0,h1,T0,T1]=VIT.fren[a],V=Math.hypot(S.vx,S.vz),w=S.r[a*2],o=S.r[a*2+1],q=c.freno*(a?VIT.frP:VIT.frA)*(Math.abs(w.om)+Math.abs(o.om))*S.kF?.[a]||0; const t=S.Tf[a]; S.Tf[a]=clamp(t+DT*(q-(h0+h1*V)*(t-15))/C-(S.bagnati[a]>.5?DT*(t-15)*.6:0),15,900); const im=Math.max(w.acqua,o.acqua)>VIT.R*.55; S.bagnati[a]=clamp(S.bagnati[a]+DT*(im?2:-.03-c.freno*.02*Math.abs(w.om)),0,1); return (1-.55*clamp((t-T0)/(T1-T0),0,1))*(1-.4*S.bagnati[a])*(S.pastiglie??1); }); S.kF=presaF;
   const TR=S.traino,RE=S.reaz; if(TR) TR.prepara(DT);
   // ---- sottopassi
-  const quattro=S.trazione!=='2H',mot=quattro?[0,1,2,3]:VIT.davanti?[0,1]:[2,3],nM=mot.length,Gr=rapporto(S),FR=VIT.frizione; let fmed=0;
+  const quattro=S.trazione!=='2H',mot=quattro&&!VIT.giunto?[0,1,2,3]:VIT.davanti?[0,1]:[2,3],nM=mot.length,Gr=rapporto(S),FR=VIT.frizione; let fmed=0;
   for(let q=0;q<SUB;q++){
     const om0=S.r[0].om+S.r[1].om+S.r[2].om+S.r[3].om,we0=S.we,lat=[0,0],tor=[0,0],{f,u,d}=S; let Fx=0,Fy=0,Fz=0,Mx=0,My=0,Mz=0; const app=(b,x,y,z)=>{ Fx+=x; Fy+=y; Fz+=z; Mx+=b[1]*z-b[2]*y; My+=b[2]*x-b[0]*z; Mz+=b[0]*y-b[1]*x; }, vel=b=>[S.vx+S.wy*b[2]-S.wz*b[1],S.vy+S.wz*b[0]-S.wx*b[2],S.vz+S.wx*b[1]-S.wy*b[0]];
     const colpo_=w=>{ const J=VIT.mw*(w.fine?1:ms/m)*w.vc/dt; w.fine=true; app(w.hr,J*u[0],J*u[1],J*u[2]); w.vc=0; }; // a fine corsa la ruota passa il suo slancio alla scocca
@@ -174,7 +194,9 @@ function passo(S,c,T,DT){
     const omA=[S.r[0].om+S.r[1].om,S.r[2].om+S.r[3].om];
     // alberi e semiassi si avvitano come molle e hanno un piccolo gioco: la coppia arriva alle ruote con uno strappo morbido, poi la frizione slitta oltre il suo limite
     let scorre=0; if(cap>0){ const k=VIT.alberi[0]/(Gr*Gr),gi=VIT.alberi[1]*Math.abs(Gr)/2,Jr=1/(1/VIT.J+Gr*Gr/(nM*VIT.Iw)),rel=S.we-wr; S.tw+=rel*dt; const e=S.tw-clamp(S.tw,-gi,gi),co=Math.min(1.1*Math.sqrt(k*Jr),.4*Jr/dt); let Tt=e?k*e+co*rel:0; if(Math.abs(Tt)>cap){ Tt=Math.sign(Tt)*cap; S.tw=Math.sign(Tt)*(gi+Math.min(Math.abs(e),cap/k)); scorre=Math.abs(rel); } S.preso=!scorre; imp=Tt*dt; S.we-=imp/VIT.J; for(const i of mot) S.r[i].om+=imp*Gr/(nM*VIT.Iw); } else { S.tw=0; S.preso=false; }
-    for(let k=0;k<3;k++){ if(quattro){ const e=(S.r[0].om+S.r[1].om-S.r[2].om-S.r[3].om)/4; S.r[0].om-=e; S.r[1].om-=e; S.r[2].om+=e; S.r[3].om+=e; } if(S.blocco&1){ const e=(S.r[2].om+S.r[3].om)/2; S.r[2].om=S.r[3].om=e; } if(S.blocco&2&&quattro){ const e=(S.r[0].om+S.r[1].om)/2; S.r[0].om=S.r[1].om=e; } }
+    // trazione a richiesta: la frizione tra gli assi si chiude col gas e con lo slittamento, e oltre il suo limite scivola
+    let passa=0; const lim=VIT.giunto?VIT.giunto*clamp(.06+c.gas*1.2+Math.abs(omA[0]-omA[1])*.06,0,1)*dt/(2*VIT.Iw):1e9;
+    for(let k=0;k<3;k++){ if(quattro){ let e=(S.r[0].om+S.r[1].om-S.r[2].om-S.r[3].om)/4; e=clamp(passa+e,-lim,lim)-passa; passa+=e; S.r[0].om-=e; S.r[1].om-=e; S.r[2].om+=e; S.r[3].om+=e; } if(S.blocco&1){ const e=(S.r[2].om+S.r[3].om)/2; S.r[2].om=S.r[3].om=e; } if(S.blocco&2&&quattro){ const e=(S.r[0].om+S.r[1].om)/2; S.r[0].om=S.r[1].om=e; } }
     if(S.rompi){ const [C_,h_]=VIT.disco; S.tFr=Math.max(20,S.tFr+(Math.abs(imp)*scorre-h_*(S.tFr-20)*dt)/C_); if(S.tFr>420&&!S.bruciata){ S.bruciata=true; S.eventi.push('frizione'); } }
     for(let a=0;a<2;a++){ const w=S.r[a*2],o=S.r[a*2+1],T_=(w.om+o.om-omA[a])*VIT.Iw/dt; S.alb[a]+=(clamp(T_/VIT.fin,-(VIT.alb||4000),VIT.alb||4000)-S.alb[a])*Math.min(1,dt*60); if(!(S.blocco&(a?1:2))){ const D_=a&&VIT.autobl||VIT.dif,L=(D_[0]+D_[1]*Math.abs(S.alb[a]*VIT.fin))*dt,p=clamp((w.om-o.om)*VIT.Iw/2,-L,L); w.om-=p/VIT.Iw; o.om+=p/VIT.Iw; } }
     for(let i=0;i<4;i++){ const w=S.r[i],b=(c.freno*(i<2?VIT.frA*presaF[0]:VIT.frP*presaF[1])+(i>1&&c.mano?VIT.mano:0)+(S.blocco&1||i<2&&!quattro?0:4))*dt/VIT.Iw; w.om=Math.abs(w.om)<=b?0:w.om-Math.sign(w.om)*b; w.giro+=w.om*dt; }
