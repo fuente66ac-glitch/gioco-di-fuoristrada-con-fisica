@@ -88,22 +88,23 @@ function aiuta(S,T,c,dt){ const A=S.fa; if(!A)return; const br=braccio(S),m=c.br
   else if(A.f===3){ m[3]=1; m[1]=.55; if(br.q[2]>1.9&&A.t>.6||A.t>3) poi(); }
   else { if(va([PORTA[0],PORTA[1],PORTA[0]-PORTA[1]+3.3])<.06||A.t>7){ S.fa=null; S.eventi.push('pronta0'); } } }
 const inizia=(S,n)=>{ S.fa={n,f:0,t:0,r:6.4}; };
-// ---------- lama del trattore ----------
+// ---------- lama davanti: trattore, Unimog e MAN ----------
 // Lo scudo taglia quello che supera il filo e lo posa subito davanti: il mucchio cresce, frana ai lati da solo e spinge indietro il trattore.
 // D'estate toglie la terra smossa e un velo di quella ferma, mai asfalto o roccia; d'inverno la neve fino a un paio di centimetri dal fondo
+// In velocità lo scudo curvo lancia la neve di lato, come fanno gli spazzaneve
 const LAMA={su:.42,gira:.5};
-function lama(S,T,dt){ const V=Fisica.VIT,g=V.lama,q=S.lam||(S.lam={y:LAMA.su,g:0,giu:false,dir:0,via:0,A:0,v:0}); S.spinta=0; if(!g||!T.sol) return q;
+function lama(S,T,dt){ const V=Fisica.VIT,g=V.lama,SU=g?.su||LAMA.su,K=(g?.h||.86)/.86,q=S.lam||(S.lam={y:LAMA.su,g:0,giu:false,dir:0,via:0,A:0,v:0}); S.spinta=0; if(!g||!T.sol) return q;
   // fondo duro in un punto: sotto la neve, o sotto la terra smossa
-  const duro=(X,Z)=>{ const h=T.suolo(X,Z); if(T.inverno) return h-T.neve*pressa(T.batt); const C=T.sol.C,a=Math.floor(X/C),d=Math.floor(Z/C),B=T.sol.blocco(a>>6,d>>6); return h-(B&&B.L?B.L[(d&63)*64+(a&63)]:0); }; q.g+=clamp(q.dir*LAMA.gira-q.g,-.5*dt,.5*dt); q.lav=0;
+  const duro=(X,Z)=>{ const h=T.suolo(X,Z); if(T.inverno) return h-T.neve*pressa(T.batt); const C=T.sol.C,a=Math.floor(X/C),d=Math.floor(Z/C),B=T.sol.blocco(a>>6,d>>6); return h-(B&&B.L?B.L[(d&63)*64+(a&63)]:0); }; q.g+=clamp(q.dir*(g.gira||LAMA.gira)-q.g,-.5*dt,.5*dt); q.lav=0;
   const v=S.vF;
   const x0=g.x-(V.ant-.5)*V.L,C=T.sol.C,c=Math.cos(q.g),s=Math.sin(q.g),P=(a,b)=>{ /* a: avanti dallo scudo, b: lungo lo scudo */ const x=x0+.12+a*c-b*s,z=a*s+b*c,y=-V.h+.01+q.y; return [S.x+S.f[0]*x+S.u[0]*y+S.d[0]*z,S.y+S.f[1]*x+S.u[1]*y+S.d[1]*z,S.z+S.f[2]*x+S.u[2]*y+S.d[2]*z]; };
   // abbassata resta flottante: i pistoni la appoggiano sul duro, che le ruote siano su un dosso o in una buca
-  let ob=LAMA.su; if(q.giu&&S.u[1]>.7){ let e=-1e9; for(const b of [-.4,0,.4]){ const p=P(0,b*g.w); e=Math.max(e,duro(p[0],p[2])-p[1]-Math.abs(b)*.05); } ob=clamp(q.y+e+.005,-.34,LAMA.su); } q.y+=clamp(ob-q.y,-.6*dt,.6*dt); q.alto=q.y-ob;
+  let ob=SU; if(q.giu&&S.u[1]>.7){ let e=-1e9; for(const b of [-.4,0,.4]){ const p=P(0,b*g.w); e=Math.max(e,duro(p[0],p[2])-p[1]-Math.abs(b)*.05); } ob=clamp(q.y+e+.005,-.34,SU); } q.y+=clamp(ob-q.y,-.6*dt,.6*dt); q.alto=q.y-ob;
   if(!q.giu&&q.y>.2||S.u[1]<.7){ q.A=0; return q; } if(v<.05){ q.A*=Math.exp(-dt*3); return q; }
-  q.via+=v*dt; q.t=(q.t||0)+dt; if(q.via>=C*.6||q.t>.12&&q.via>.01){ q.t=0; const ds=q.via; q.via=0; const n=Math.ceil(g.w/C*1.25),N=3,M=[0,0,0],visti=q.visti||(q.visti=new Set()),pes=[0,0,0,0,0]; visti.clear(); let tot=0,H=0; for(let i=0;i<5;i++){ const p=P(.32,((i+.5)/5-.5)*g.w); H+=clamp(T.suolo(p[0],p[2])-p[1],0,1.2)/5; } q.A+=(H*g.w-q.A)*Math.min(1,ds*4);
+  q.via+=v*dt; q.t=(q.t||0)+dt; if(q.via>=C*.6||q.t>.12&&q.via>.01){ q.t=0; const ds=q.via; q.via=0; const n=Math.ceil(g.w/C*1.25),N=3,M=[0,0,0],visti=q.visti||(q.visti=new Set()),pes=[0,0,0,0,0]; visti.clear(); let tot=0,H=0; for(let i=0;i<5;i++){ const p=P(.32,((i+.5)/5-.5)*g.w); H+=clamp(T.suolo(p[0],p[2])-p[1],0,1.2*K)/5; } q.A+=(H*g.w-q.A)*Math.min(1,ds*4);
     /* le file dietro al filo riprendono la terra che franerebbe sotto lo scudo, che la tiene */ for(let r=0;r<5;r++) for(let i=0;i<=n;i++){ const b=(i/n-.5)*(g.w-.04),p=P(-r*C*.8,b),a=Math.floor(p[0]/C),d=Math.floor(p[2]/C),k=a*65536+d; if(visti.has(k))continue; visti.add(k); const X=(a+.5)*C,Z=(d+.5)*C,h=T.suolo(X,Z); let y=p[1]; const f=duro(X,Z); T.pesi(X,Z,pes); y=Math.max(y-.02,T.inverno?f+.02:f-(pes[2]+pes[4]>.4?0:.006)); if(h-y<.004) continue; const m=T.sol.taglia(T,a,d,y); tot+=m; M[Math.min(N-1,Math.floor(i/(n+1)*N))]+=m; }
-    q.v=tot; if(tot>0){ q.lav=1; const passa=clamp((H-.7)/.3,0,1)*Math.min(.5,ds*1.2); for(let i=0;i<N;i++){ const m=M[i]; if(m<1e-5)continue; const b=((i+.5)/N-.5)*g.w,lato=b+Math.sin(q.g)*-.55,p=P(.34,lato); T.sol.versa(T,p[0],p[2],m*(1-passa),.2,g.w/N*.62,S.f[0]*c+S.d[0]*s,S.f[2]*c+S.d[2]*s); if(passa>0){ const e=P(-.5,b); T.sol.versa(T,e[0],e[2],m*passa,.2,.35); } } } }
-  const H=Math.min(1,q.A/g.w),ro=T.inverno?330:KGM3; S.spinta=g.w*(.75*ro*G*H*H+(T.inverno?300:1500)*H+.5*ro*H*v*v*.5)*Math.min(1,v*2); return q; }
+    q.v=tot; if(tot>0){ q.lav=1; const passa=clamp((H/K-.7)/.3,0,1)*Math.min(.5,ds*1.2); const lancio=.55+(T.inverno?Math.min(2.6,Math.max(0,v-2)*.38):0); for(let i=0;i<N;i++){ const m=M[i]; if(m<1e-5)continue; const b=((i+.5)/N-.5)*g.w,fuori=T.inverno&&b*q.g>0&&Math.abs(q.g)>.2?.45+.6*Math.min(1,H):0, /* dal lato d'uscita la neve rotola oltre il bordo dello scudo */ lato=b+Math.sin(q.g)*lancio+Math.sign(q.g)*fuori,p=P(.34,lato); T.sol.versa(T,p[0],p[2],m*(1-passa),.2,g.w/N*.62,S.f[0]*c+S.d[0]*s,S.f[2]*c+S.d[2]*s); if(passa>0){ const e=P(-.5,b); T.sol.versa(T,e[0],e[2],m*passa,.2,.35); } } } }
+  const H=Math.min(1.2,q.A/g.w),ro=T.inverno?330:KGM3; S.spinta=g.w*(.75*ro*G*H*H+(T.inverno?300:1500)*H+.5*ro*H*v*v*.5)*Math.min(1,v*2); return q; }
 // Terra smossa rimasta sulla strada in un rettangolo attorno al punto a, m³; togli: la porta via
 function terraSu(T,a,lu=6,la=1.5,togli=false){ const C=T.sol.C,c=Math.cos(a.ang),s=Math.sin(a.ang),R=Math.hypot(lu,la); let v=0; for(let j=Math.floor((a.z-R)/C);j<=(a.z+R)/C;j++) for(let i=Math.floor((a.x-R)/C);i<=(a.x+R)/C;i++){ const x=(i+.5)*C-a.x,z=(j+.5)*C-a.z; if(Math.abs(x*c+z*s)>lu||Math.abs(z*c-x*s)>la)continue; const B=T.sol.blocco(i>>6,j>>6),k=(j&63)*64+(i&63); if(!B||!B.L||B.L[k]<=0)continue; v+=B.L[k]; if(togli){ T.sol.tocca(B); B.D[k]-=B.L[k]; B.L[k]=0; } } return v*C*C; }
 const Cantiere={lama,LAMA,terraSu,B,CAS,KGM3,braccio,snodi,piani,passo,aiuta,inizia,cassone,pesaCassone,mondoCas,livello,RIPOSO};

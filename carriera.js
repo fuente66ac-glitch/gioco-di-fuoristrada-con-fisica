@@ -18,8 +18,10 @@ const MODIFICHE={
  motore:{nome:'Motore potenziato',nota:'Il 22% di coppia in più, ma l’olio dura meno.',p:{trattore:1500,niva:1300,cinquecento:700,impreza:2600,unimog:3600,panda:1000,panda2:900,vitara:1500,jimny:1700,toyota:2200,patrol:1900,transit:2100,crawler:2200,cassonato:4000,camion:4000}},
  kitcr:{kit:true,ha:['assetto','blocchi'],nome:'Allestimento crawler',nota:'Molle lunghe e morbide, barre antirollio staccate, gomme da 35 pollici, ridotte più corte e blocco anche davanti: le ruote scendono a cercare il terreno. Su strada è lento e si corica, col carrello molleggia. Prende il posto dell’assetto rialzato. Apre le prove della zona crawler.',p:{patrol:3200}},
  kittr:{kit:true,ha:['gancio'],nome:'Allestimento da traino',nota:'Gancio compreso, molle rinforzate, soffietti ad aria dietro che tengono il mezzo in piano sotto carico, rapporti al ponte più corti, motore che spinge di più in basso, freni e frizione maggiorati. Fuori strada le ruote si allungano meno.',p:{patrol:2600}},
- lama:{nome:'Lama davanti',nota:'Spinge via terra e neve e spiana i solchi; si alza, si abbassa e si gira. Pesa 320 kg sul muso. Apre i lavori di sgombero delle strade.',p:{trattore:1400}},
+ lama:{nome:'Lama davanti',nota:'Spinge via terra e neve e spiana i solchi; si alza, si abbassa e si gira. Pesa sul muso: 320 kg sul trattore, quasi una tonnellata su Unimog e MAN. Apre i lavori di sgombero delle strade.',p:{trattore:1400,unimog:4200,cassonato:4800,camion:4800}},
  benna:{nome:'Benna grande',nota:'Da 0,5 a 0,75 m³, un po’ più lenta.',p:{draga:3000}}};
+// lame: x dal centro del passo, larghezza, altezza, kg in più, quanto si alza e quanto si gira. Trattore: 320 kg al posto di 160 di zavorre. Unimog e MAN: misure degli spazzaneve Schmidt (2,74 m e circa 850 kg, 3,2 m e 870 kg, 32 gradi), più la piastra d'attacco
+const LAME={trattore:{x:2.25,w:2.3,kg:160},unimog:{x:3.2,w:2.74,h:1,kg:930,su:.5,gira:.56,cavo:1.25},camion:{x:4.05,w:3.2,h:1.04,kg:970,su:.5,gira:.56,cavo:1.3}}; LAME.cassonato=LAME.camion;
 const copia=o=>JSON.parse(JSON.stringify(o)), STOCK=copia(Fisica.AUTO), ALZA={niva:.05,cinquecento:.04,impreza:.05,unimog:.07,panda:.04,panda2:.04,jimny:.05,vitara:.05,toyota:.06,patrol:.06,transit:.05,camion:.07}, BENNA=copia(Cantiere.B);
 STOCK.vitara.blocchi=0; STOCK.toyota.blocchi=0; // di serie la Vitara ha l'autobloccante dietro, il Toyota niente
 for(const k of ['niva','impreza','unimog','panda','panda2','vitara','jimny','patrol','transit','cassonato','camion']) STOCK[k].traino0=STOCK[k].traino, delete STOCK[k].traino;
@@ -43,7 +45,7 @@ function applica(k,mod=[],kg=0){ const b=STOCK[k]; if(!b)return; const o=copia(b
   if(ha('scudo')){ o.scudo=true; o.m+=35*LISTINO[k].f; }
   if(ha('presa')){ o.presaAlta=true; o.aspira=[b.aspira[0]-.75,Math.max(...b.punti.map(p=>p[1]))+.06+(o.alza||0)]; }
   if(ha('assetto')&&kit!=='kitcr'){ const L=o.alza=ALZA[k]; o.h+=L; o.giu=o.giu.map(v=>v-L*.6); o.kS=o.kS.map(v=>v*1.06); o.punti=o.punti.map(p=>p.length>3?p:[p[0],p[1]+L,p[2]]); o.aspira[1]+=L; if(o.traino) o.traino[1]+=L; }
-  if(ha('lama')){ /* 320 kg davanti al muso al posto di 160 di zavorre */ const M=160,m=o.m,x=(o.ant-.5)*o.L,X=(m*x+M*2.5)/(m+M),H=(m*o.h+M*.5)/(m+M); o.I[1]+=M*(2.5-x)**2; o.I[2]+=M*(2.5-x)**2; o.m=m+M; o.ant=X/o.L+.5; o.h=H; o.lama={x:2.25,w:2.3}; o.ing=[2.1,1.17,X-.32]; o.gancio=[1.9-X,.7-H]; o.punti=[...o.punti,[2.35,.45,-1.12],[2.35,.45,1.12]]; }
+  if(ha('lama')&&LAME[k]){ const q=LAME[k],M=q.kg,m=o.m,x0=(o.ant-.5)*o.L,xm=q.x+.25,X=(m*x0+M*xm)/(m+M),H=(m*o.h+M*.5)/(m+M),coda=x0-o.ing[2]-o.ing[0],testa=q.x+.17; o.I[1]+=M*(xm-X)**2; o.I[2]+=M*(xm-X)**2; o.m=m+M; o.ant=X/o.L+.5; o.h=H; o.lama={...q}; const c=(testa+coda)/2; o.ing=[(testa-coda)/2,Math.max(o.ing[1],Math.min(q.w/2,1.36)+.02),X-c]; o.gancio=[o.gancio[0]+x0-X,(q.cavo||.7)-H]; o.punti=[...o.punti,[q.x+.1,.45,-q.w/2+.03],[q.x+.1,.45,q.w/2-.03]]; }
   if(!o.cingoli) o.vuoto={m:o.m,ant:o.ant,h:o.h,frP:o.frP,I:[...o.I]};
   Fisica.modifica(k,o); const c=CARICO[k]; if(kg&&c){ const [dx,dy]=Fisica.pesa(k,kg,c.x,c.y+(o.alza||0),1,.9),V=Fisica.AUTO[k]; V.gancio=[V.gancio[0]-dx,V.gancio[1]-dy]; } }
 // auto dei clienti: di serie, senza gancio
@@ -97,7 +99,7 @@ function offerte(C,T,R,LUOGHI){ const rnd=sorte(C.fatti*7919+(C.seme||1)),L=[],h
   if(ha('cassonato')){ const c=cava(T,R,rnd,400,2500),s=c&&cava(T,R,rnd,900,5000); if(s){ const km=R.metri(R.da(c.x,c.z),s.x,s.z)/1000,mc=km<2&&rnd()<.6?12:6; if(km>.6&&km<5) metti({tipo:'terra',titolo:`Porta ${mc} m³ di terra`,dove:nome(s.x,s.z),mc,da:c,a:s,km,paga:Math.min(2500,mc*105+mc*km*28+(ha('draga')?mc*25:0))}); } }
   if(ha('draga')){ const s=cava(T,R,rnd,500,5000); if(s){ const mc=5+(rnd()*6|0); metti({tipo:'scavo',titolo:`Scavo di ${mc} m³`,dove:nome(s.x,s.z),mc,a:s,km:0,paga:mc*170}); } }
   // sgombero: terra franata sulla strada, da spingere di lato con la lama
-  if(ha('trattore')&&(C.mod.trattore||[]).includes('lama')) for(let n=0;n<2;n++){ const p=inStrada(T,R,()=>pesca(600,4500,.2),rnd); if(!p)continue; const mc=3+(rnd()*4|0); metti({tipo:'sgombero',titolo:`Strada da liberare, ${mc} m³`,dove:nome(p.x,p.z),mc,a:{x:p.x,z:p.z,ang:p.ang},km:p.d/1000,paga:190+mc*45+75*p.d/1000}); }
+  if(Object.keys(LAME).some(k=>ha(k)&&(C.mod[k]||[]).includes('lama'))) for(let n=0;n<2;n++){ const p=inStrada(T,R,()=>pesca(600,4500,.2),rnd); if(!p)continue; const mc=3+(rnd()*4|0); metti({tipo:'sgombero',titolo:`Strada da liberare, ${mc} m³`,dove:nome(p.x,p.z),mc,a:{x:p.x,z:p.z,ang:p.ang},km:p.d/1000,paga:190+mc*45+75*p.d/1000}); }
   return L; }
 const sgombro=(T,x,z,r)=>{ const y=T.suolo(x,z); return T.acqua<y-.1&&T.fango<.3&&!T.inMuro(x,z,r)&&!T.ostacoli(x,z,r).length; };
 // un punto fuori strada a portata di cavo, col terreno libero fino alla strada

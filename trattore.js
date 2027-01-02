@@ -40,5 +40,14 @@ function creaTrattore(tinta,env){
   const posa=(r,sa,t,s)=>{ g.posa(r,sa); for(const i of [0,1]){ const w=g.ruote[i].w; w.userData.vera.rotation.z=w.rotation.z*V.R/RD; w.rotation.z=0; } if(lama){ const q=s?.lam||{y:.42,g:0}; lama.rotation.z=Math.asin(clamp((q.y)/(V.lama.x-.7),-.3,.6)); scudo.rotation.set(0,-q.g,-lama.rotation.z,'ZYX'); } };
   return {G,S,ruote:g.ruote,posa,sporco,tinta:colora(m.C),stop:v=>m.R.emissiveIntensity=v?2.4:.15,retro:v=>m.B.emissiveIntensity=v?1.6:0};
 }
-Object.assign(self,{creaTrattore});
+// Spazzaneve di Unimog e MAN: piastra sul paraurti, parallelogramma con i pistoni, scudo curvo col filo d'acciaio, molle e paline ai lati
+function spazzaneve(B,L,k,env){ const O=officina(env,1.6,.3),N=O.S,{agg,estr}=O,m=materiali(O,'#e0701a','#2a2c2e'),q=banco(O,m.M,m.T,m.Go,m.Ce),{compatta,tubo}=q,naso=k==='unimog'?2.58:3.42,h=L.h,x1=L.x,box=(a,b,c,mt,x,y,z,d)=>agg(new THREE.BoxGeometry(a,b,c),mt,x,y,z,d);
+  box(.1,.62,1.0,m.T,naso+.03,.82,0,N); due(s=>{ box(.14,.16,.1,m.G,naso+.12,.62,s*.38,N); box(.14,.14,.1,m.G,naso+.12,1.05,s*.38,N); box(.5,.1,.1,m.T,naso-.2,.68,s*.4,N); }); compatta(N); B.S.add(N); N.position.set(0,0,0);
+  const bra=new THREE.Group(),sup=new THREE.Group(),pis=new THREE.Group(),sc=new THREE.Group(),l=x1-naso-.2; N.add(bra,sup,pis,sc); bra.position.set(naso+.14,.62,0); sup.position.set(naso+.14,1.05,0); pis.position.set(naso+.14,1.02,0);
+  due(s=>{ box(l,.11,.08,m.T,l/2,0,s*.38,bra); box(l,.06,.06,m.T,l/2,0,s*.38,sup); }); box(.09,.1,.84,m.T,l*.75,0,0,bra); { const g=new THREE.CylinderGeometry(.045,.045,l*.62,14); g.rotateZ(Math.PI/2); agg(g,m.T,l*.31,0,0,pis); const a=new THREE.CylinderGeometry(.024,.024,l*.42,10); a.rotateZ(Math.PI/2); agg(a,m.M,l*.6,0,0,pis); }
+  const P=[]; for(let i=0;i<=10;i++){ const a=-1.0+i/10*2.0; P.push([.12+.52-Math.cos(a)*.52,h*.46+Math.sin(a)*h*.53]); } const w=L.w,n=4; for(let i=0;i<n;i++) agg(estr([...P,...P.map(([a,b])=>[a-.035,b]).reverse()],w/n-.012,.006),m.C,0,0,(i+.5)*w/n-w/2,sc);
+  box(.04,.13,w,m.M,.32,.065,0,sc); for(let i=0;i<=n*2;i++) box(.07,h*.8,.035,m.G,.04,h*.48,(i/(n*2)-.5)*(w-.1),sc); for(const y of [.3,.7]) tubo([[-.0,h*y,-w/2+.05],[-.0,h*y,w/2-.05]],.04,m.T,sc); box(.16,.5,.9,m.T,-.06,.48,0,sc); for(const z of [-.8,-.28,.28,.8]) tubo([[.0,.5,z*w/2.9],[.14,.16,z*w/2.9]],.035,m.M,sc);
+  box(.09,.05,w,m.N,.34,h*1.0,0,sc); due(s=>{ tubo([[.25,h*.95,s*(w/2-.04)],[.25,h+.55,s*(w/2-.04)]],.014,m.T,sc); box(.02,.2,.12,m.A,.25,h+.48,s*(w/2-.04),sc); box(.05,.12,.16,m.F,-.02,h+.1,s*(w/2-.35),sc); });
+  for(const g of [bra,sup,pis,sc]) compatta(g); const v=s=>{ const p=s?.lam||{y:L.su,g:0},a=Math.asin(clamp(p.y/l,-.6,.8)); bra.rotation.z=sup.rotation.z=a; pis.rotation.z=Math.atan2(l*Math.sin(a)-.36,l*Math.cos(a)); sc.position.set(x1-.14-(1-Math.cos(a))*l,p.y,0); sc.rotation.y=-p.g; }; v(); const posa=B.posa; B.posa=(...a)=>{ posa.apply(B,a); v(a[3]); }; }
+Object.assign(self,{creaTrattore,spazzaneve});
 }
