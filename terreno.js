@@ -9,6 +9,8 @@ const FONDI=[
 // Neve pressata: altezza che resta di quella che c'è, da 180 kg/m³ appena caduta (u=0) a 500 battuta (u=1)
 const pressa=u=>.36+.64*u;
 const LARGH=[3.7,2.5,1.75,0,0]; // semilarghezza per classe: statale, asfaltata, sterrata
+// Sterrate della carta asfaltate apposta: i 630 m fra la strada del garage e quella che porta alla pista
+const ASFALTATE=[188,176,175,169,195];
 // Pista asfaltata: asse in metri nel riquadro della pista (u lungo il rettilineo, v verso monte). Larga 8 m, curve da 11 m di raggio in su
 const PISTA=[[-46,-16],[-20,-16],[6,-16],[32,-16],[48,-13],[59,-4],[62,8],[57,20],[45,26],[33,22],[24,11],[14,2.5],[2,1],[-8,7],[-15,18],[-26,27],[-41,29],[-55,23],[-62,10],[-62,-4],[-56,-13]];
 // Nel solco infangato si raccoglie l'acqua: profondità della pozza
@@ -32,7 +34,7 @@ class Terreno{
     // tabella di rumore ripetibile
     let r=12345; const caso=()=>((r=Math.imul(r^r>>>15,2246822519)+0x9e3779b9|0)>>>0)/4294967296; this.R=new Float32Array(65536); for(let i=0;i<65536;i++)this.R[i]=caso();
     this.campo={x:1080,z:-320,a:44,b:33}; this.campo.h=this.base(1080,-320)+.3;
-    this.vie=Z.strade.filter(s=>s[0]<4).map(s=>({c:s[0],n:s[1],p:s[2]})); this.collegaCampo();
+    this.vie=Z.strade.filter(s=>s[0]<4).map((s,i)=>({c:ASFALTATE.includes(i)?1:s[0],n:s[1],p:s[2],l:ASFALTATE.includes(i)?3.1:i===187?3.6:0})); this.collegaCampo();
     this.zona={x:1226,z:-318,a:56,b:41,n:243}; this.collegaZona();
     this.collegaGarage(); this.creaPista(); this.livella(); this.spiana(); this.seg=[]; for(const v of this.vie){ const p=v.p,q=v.q,n=q.length,l=i=>Math.hypot(p[i*3+3]-p[i*3],p[i*3+4]-p[i*3+1])/10||1,g=i=>{ if(i<1) return (q[1]-q[0])/l(0); if(i>n-2) return (q[n-1]-q[n-2])/l(n-2); return ((q[i]-q[i-1])/l(i-1)*l(i)+(q[i+1]-q[i])/l(i)*l(i-1))/(l(i)+l(i-1)); }; const E=allarga(p,v.c),L=v.l||LARGH[v.c]; for(let i=0;i+1<n;i++) this.seg.push([p[i*3]/10,p[i*3+1]/10,q[i],p[i*3+3]/10,p[i*3+4]/10,q[i+1],v.c,L+Math.max(E[i],E[i+1]),g(i)*l(i),g(i+1)*l(i),L+E[i],L+E[i+1]]); }
     this.nS=this.seg.length; for(const [w,p] of Z.fiumi) for(let i=0;i+5<p.length;i+=3) this.seg.push([...p.slice(i,i+6).map(k=>k/10),9,w]);
@@ -63,7 +65,7 @@ class Terreno{
     g.asse=[]; let s=0; P.forEach(([u,v],i)=>{ const [x,z]=g.punto(u,v); if(i) s+=Math.hypot(x-g.asse[i-1][0],z-g.asse[i-1][1]); g.asse.push([x,z,s,u,v]); }); g.lunga=s+Math.hypot(g.asse[0][0]-g.asse[n-1][0],g.asse[0][1]-g.asse[n-1][1]); const p=[]; for(let i=0;i<=n;i++){ const q=g.asse[i%n]; p.push(q[0]*10,q[1]*10,H[i%n]*10); } this.vie.push({c:1,n:-1,p,fissa:true,l:g.l,pista:true});
     // raccordo: dalla fine della strada al paddock, e dal paddock alla pista
     let m=1e9,q; const [X,Z]=g.punto(-52,-54); for(const v of this.vie) if(v.c===1&&!v.pista) for(let i=0;i<v.p.length;i+=3){ const d=Math.hypot(v.p[i]/10-X,v.p[i+1]/10-Z); if(d<m){ m=d; q=[v.p[i]/10,v.p[i+1]/10,v.p[i+2]/10,v]; } }
-    { /* gli ultimi 65 m della strada stavano in trincea: salgono un po' di più e arrivano quasi al livello del paddock */ const v=q.pop(),o=v.p=v.p.slice(),n=o.length-3; let d=0; q[2]+=2.2; for(let i=n;i>=0&&d<65;i-=3){ o[i+2]+=22*(1-liscio(0,65,d)); if(i) d+=Math.hypot(o[i]-o[i-3],o[i+1]-o[i-2])/10; } v.fine=true; } const R=curva([[q[0],q[1]],g.punto(-54.5,-48),g.punto(-54,-39),g.punto(-46,-33.5),g.punto(-30,-33),g.punto(-14,-33),g.punto(-6.5,-29.5),g.punto(-4.5,-23),g.asse.reduce((a,b)=>Math.hypot(b[3]+2,b[4]+16)<Math.hypot(a[3]+2,a[4]+16)?b:a)],5),L=[0]; for(let i=1;i<R.length;i++) L.push(L[i-1]+Math.hypot(R[i][0]-R[i-1][0],R[i][1]-R[i-1][1])); const r=[]; R.forEach(([x,z],i)=>r.push(x*10,z*10,lerp(q[2],g.h,clamp(L[i]/11,0,1))*10)); q.forEach((k,i)=>r[i]=Math.round(k*10)); this.vie.push({c:1,n:-1,p:r,fissa:true}); }
+    { /* gli ultimi 65 m della strada stavano in trincea: salgono un po' di più e arrivano quasi al livello del paddock */ const v=q.pop(),o=v.p=v.p.slice(),n=o.length-3; let d=0; q[2]+=2.2; for(let i=n;i>=0&&d<65;i-=3){ o[i+2]+=22*(1-liscio(0,65,d)); if(i) d+=Math.hypot(o[i]-o[i-3],o[i+1]-o[i-2])/10; } v.fine=true; } const R=curva([[q[0],q[1]],g.punto(-54.5,-48),g.punto(-54,-39),g.punto(-46,-33.5),g.punto(-30,-33),g.punto(-14,-33),g.punto(-6.5,-29.5),g.punto(-4.5,-23),g.asse.reduce((a,b)=>Math.hypot(b[3]+2,b[4]+16)<Math.hypot(a[3]+2,a[4]+16)?b:a)],5),L=[0]; for(let i=1;i<R.length;i++) L.push(L[i-1]+Math.hypot(R[i][0]-R[i-1][0],R[i][1]-R[i-1][1])); const r=[]; R.forEach(([x,z],i)=>r.push(x*10,z*10,lerp(q[2],g.h,clamp(L[i]/11,0,1))*10)); q.forEach((k,i)=>r[i]=Math.round(k*10)); this.vie.push({c:1,n:-1,p:r,fissa:true,pista:true}); }
   pianoPista(v){ return this.pista.h+.155*Math.max(0,v+9); }
   nellaPista(x,z){ const g=this.pista,a=x-g.x,b=z-g.z; return [a*g.c+b*g.s,b*g.c-a*g.s]; }
   // Tronchi veri posati di traverso nella zona: cilindri dritti, interrati per un quinto
